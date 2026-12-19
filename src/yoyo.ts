@@ -498,7 +498,7 @@ export function useRevealOnScroll<T extends HTMLElement>() {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
     );
 
     observer.observe(node);

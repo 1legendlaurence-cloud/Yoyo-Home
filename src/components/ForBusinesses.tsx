@@ -20,7 +20,7 @@ export function ForBusinesses({ lang }: ForBusinessesProps) {
       <section
         id="business"
         ref={sectionReveal.ref}
-        className="yoyo-panel yoyo-business"
+        className={`yoyo-panel yoyo-business ${sectionReveal.isVisible ? 'is-visible' : ''}`}
         aria-labelledby="business-title"
       >
         <div className="yoyo-business-bg-media" aria-hidden="true">

@@ -2204,13 +2204,410 @@ p {
 /* Reveal on scroll */
 .yoyo-reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(20px);
   transition: opacity var(--transition-reveal), transform var(--transition-reveal);
 }
 
 .yoyo-reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* ==========================================================================
+   Motion Choreography (GPU transform & opacity only, zero shadows/glows)
+   Unified expo-out curve: cubic-bezier(0.16, 1, 0.3, 1)
+   ========================================================================== */
+
+@keyframes yoyoRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes yoyoHeroVisualIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes yoyoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes yoyoOrbDrift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-8px, 6px) scale(1.05);
+  }
+}
+
+@keyframes yoyoMenuPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes yoyoHeaderIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header & brand micro-interactions */
+.yoyo-header-inner {
+  animation: yoyoHeaderIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.yoyo-logo-img {
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-mobile-menu {
+  animation: yoyoMenuPanelIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.yoyo-mobile-menu .yoyo-mobile-link {
+  opacity: 0;
+  animation: yoyoRiseIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.yoyo-mobile-menu .yoyo-mobile-link:nth-child(1) { animation-delay: 40ms; }
+.yoyo-mobile-menu .yoyo-mobile-link:nth-child(2) { animation-delay: 80ms; }
+.yoyo-mobile-menu .yoyo-mobile-link:nth-child(3) { animation-delay: 120ms; }
+.yoyo-mobile-menu .yoyo-mobile-link:nth-child(4) { animation-delay: 160ms; }
+
+/* Hero choreographed mount entrance + subtle calm float */
+.yoyo-hero-copy > h1 {
+  animation: yoyoRiseIn 620ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+
+.yoyo-hero-subtext {
+  animation: yoyoRiseIn 620ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.yoyo-hero-actions {
+  animation: yoyoRiseIn 620ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
+.yoyo-hero-picture {
+  animation: yoyoHeroVisualIn 740ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.yoyo-hero-image {
+  will-change: transform;
+  animation: yoyoFloat 5.5s ease-in-out 920ms infinite;
+}
+
+/* Services carousel stagger & hover polish */
+.yoyo-services-top .yoyo-services-header,
+.yoyo-services-top .yoyo-carousel-controls {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-services-top.is-visible .yoyo-services-header {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0ms;
+}
+
+.yoyo-services-top.is-visible .yoyo-carousel-controls {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 100ms;
+}
+
+.yoyo-services-carousel .yoyo-service-slide {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 540ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 540ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color var(--transition-ui),
+    color var(--transition-ui);
+}
+
+.yoyo-services-carousel.is-visible .yoyo-service-slide {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-services-carousel.is-visible .yoyo-service-slide:nth-child(1) { transition-delay: 40ms; }
+.yoyo-services-carousel.is-visible .yoyo-service-slide:nth-child(2) { transition-delay: 120ms; }
+.yoyo-services-carousel.is-visible .yoyo-service-slide:nth-child(3) { transition-delay: 200ms; }
+.yoyo-services-carousel.is-visible .yoyo-service-slide:nth-child(n + 4) { transition-delay: 260ms; }
+
+.yoyo-service-img {
+  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-service-icon {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-carousel-btn svg {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* How YoYo works step-by-step flow */
+.yoyo-how .yoyo-how-card,
+.yoyo-how .yoyo-how-arrow {
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-how .yoyo-how-card {
+  transform: translateY(20px) scale(0.98);
+}
+
+.yoyo-how .yoyo-how-arrow {
+  transform: translateX(-10px);
+}
+
+.yoyo-how .is-visible .yoyo-how-card,
+.yoyo-how .is-visible .yoyo-how-arrow {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+.yoyo-how .is-visible .yoyo-how-grid > :nth-child(1) { transition-delay: 80ms; }
+.yoyo-how .is-visible .yoyo-how-grid > :nth-child(2) { transition-delay: 190ms; }
+.yoyo-how .is-visible .yoyo-how-grid > :nth-child(3) { transition-delay: 260ms; }
+.yoyo-how .is-visible .yoyo-how-grid > :nth-child(4) { transition-delay: 370ms; }
+.yoyo-how .is-visible .yoyo-how-grid > :nth-child(5) { transition-delay: 440ms; }
+
+.yoyo-how-icon-img,
+.yoyo-how-badge {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Trust cards 2x2 wave stagger */
+.yoyo-trust .yoyo-trust-card {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-trust .is-visible .yoyo-trust-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-trust .is-visible .yoyo-trust-card:nth-child(1) { transition-delay: 60ms; }
+.yoyo-trust .is-visible .yoyo-trust-card:nth-child(2) { transition-delay: 130ms; }
+.yoyo-trust .is-visible .yoyo-trust-card:nth-child(3) { transition-delay: 200ms; }
+.yoyo-trust .is-visible .yoyo-trust-card:nth-child(4) { transition-delay: 270ms; }
+
+.yoyo-trust-icon {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* For businesses blended photo settle + stagger */
+.yoyo-business-bg-img,
+.yoyo-business-img {
+  transform: scale(1.05);
+  transition: transform 950ms cubic-bezier(0.16, 1, 0.3, 1), opacity 750ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-business.is-visible .yoyo-business-bg-img,
+.yoyo-business.is-visible .yoyo-business-img {
+  transform: scale(1);
+}
+
+.yoyo-business .yoyo-business-card {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-business .is-visible .yoyo-business-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-business .is-visible .yoyo-business-card:nth-child(1) { transition-delay: 100ms; }
+.yoyo-business .is-visible .yoyo-business-card:nth-child(2) { transition-delay: 180ms; }
+.yoyo-business .is-visible .yoyo-business-card:nth-child(3) { transition-delay: 260ms; }
+
+/* YoYo is growing gentle logo & element stagger */
+.yoyo-growing-logo {
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-growing-inner > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-growing-inner.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-growing-inner.is-visible > :nth-child(1) { transition-delay: 0ms; }
+.yoyo-growing-inner.is-visible > :nth-child(2) { transition-delay: 80ms; }
+.yoyo-growing-inner.is-visible > :nth-child(3) { transition-delay: 150ms; }
+.yoyo-growing-inner.is-visible > :nth-child(4) { transition-delay: 220ms; }
+
+/* FAQ subtle cascade across both columns */
+.yoyo-faq .yoyo-faq-item {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-faq .is-visible .yoyo-faq-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-faq .is-visible .yoyo-faq-col:nth-child(1) .yoyo-faq-item:nth-child(1) { transition-delay: 40ms; }
+.yoyo-faq .is-visible .yoyo-faq-col:nth-child(2) .yoyo-faq-item:nth-child(1) { transition-delay: 85ms; }
+.yoyo-faq .is-visible .yoyo-faq-col:nth-child(1) .yoyo-faq-item:nth-child(2) { transition-delay: 130ms; }
+.yoyo-faq .is-visible .yoyo-faq-col:nth-child(2) .yoyo-faq-item:nth-child(2) { transition-delay: 175ms; }
+.yoyo-faq .is-visible .yoyo-faq-col:nth-child(1) .yoyo-faq-item:nth-child(3) { transition-delay: 220ms; }
+.yoyo-faq .is-visible .yoyo-faq-col:nth-child(2) .yoyo-faq-item:nth-child(3) { transition-delay: 265ms; }
+
+/* Final CTA breathing lime circle + element stagger */
+.yoyo-cta-circle {
+  will-change: transform;
+  animation: yoyoOrbDrift 7s ease-in-out infinite;
+}
+
+.yoyo-cta-inner > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-cta-inner.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-cta-inner.is-visible > :nth-child(1) { transition-delay: 0ms; }
+.yoyo-cta-inner.is-visible > :nth-child(2) { transition-delay: 90ms; }
+.yoyo-cta-inner.is-visible > :nth-child(3) { transition-delay: 170ms; }
+
+/* Footer staggered reveal */
+.yoyo-footer-motion .yoyo-footer-brand-col,
+.yoyo-footer-motion .yoyo-footer-menu-col,
+.yoyo-footer-motion .yoyo-footer-contact,
+.yoyo-footer-motion .yoyo-footer-bottom {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yoyo-footer-motion.is-visible .yoyo-footer-brand-col,
+.yoyo-footer-motion.is-visible .yoyo-footer-menu-col,
+.yoyo-footer-motion.is-visible .yoyo-footer-contact,
+.yoyo-footer-motion.is-visible .yoyo-footer-bottom {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-footer-motion.is-visible .yoyo-footer-brand-col { transition-delay: 0ms; }
+.yoyo-footer-motion.is-visible .yoyo-footer-menu-col { transition-delay: 70ms; }
+.yoyo-footer-motion.is-visible .yoyo-footer-contact { transition-delay: 140ms; }
+.yoyo-footer-motion.is-visible .yoyo-footer-bottom { transition-delay: 200ms; }
+
+/* Tactile hover micro-interactions (pointer devices only) */
+@media (hover: hover) {
+  .yoyo-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .yoyo-btn:active {
+    transform: scale(0.97);
+  }
+
+  .yoyo-brand:hover .yoyo-logo-img {
+    transform: scale(1.06) rotate(-4deg);
+  }
+
+  .yoyo-service-card:hover .yoyo-service-img {
+    transform: scale(1.045);
+  }
+
+  .yoyo-service-card:hover .yoyo-service-icon {
+    transform: scale(1.08) rotate(-4deg);
+  }
+
+  .yoyo-carousel-btn:first-child:hover:not(:disabled) svg {
+    transform: translateX(-2px);
+  }
+
+  .yoyo-carousel-btn:last-child:hover:not(:disabled) svg {
+    transform: translateX(2px);
+  }
+
+  .yoyo-how-card:hover .yoyo-how-icon-img {
+    transform: translateY(-4px) scale(1.07);
+  }
+
+  .yoyo-how-card:hover .yoyo-how-badge {
+    transform: scale(1.08);
+  }
+
+  .yoyo-trust .is-visible .yoyo-trust-card:hover {
+    transform: translateY(-3px);
+    transition-delay: 0ms;
+    transition-duration: 240ms;
+  }
+
+  .yoyo-trust-card:hover .yoyo-trust-icon {
+    transform: scale(1.08) rotate(-5deg);
+  }
+
+  .yoyo-business .is-visible .yoyo-business-card:hover {
+    transform: translateY(-3px);
+    transition-delay: 0ms;
+    transition-duration: 240ms;
+  }
+
+  .yoyo-growing-logo:hover {
+    transform: scale(1.06) rotate(-4deg);
+  }
+
+  .yoyo-footer-link:hover {
+    transform: translateX(2px);
+  }
+
+  .yoyo-footer-link {
+    transition: color var(--transition-ui), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
 /* Respect reduced motion */
@@ -2220,10 +2617,41 @@ p {
   }
 
   .yoyo-reveal,
-  .yoyo-reveal.is-visible {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .yoyo-reveal.is-visible,
+  .yoyo-services-top .yoyo-services-header,
+  .yoyo-services-top .yoyo-carousel-controls,
+  .yoyo-services-carousel .yoyo-service-slide,
+  .yoyo-how .yoyo-how-card,
+  .yoyo-how .yoyo-how-arrow,
+  .yoyo-trust .yoyo-trust-card,
+  .yoyo-business .yoyo-business-card,
+  .yoyo-growing-inner > *,
+  .yoyo-faq .yoyo-faq-item,
+  .yoyo-cta-inner > *,
+  .yoyo-footer-motion .yoyo-footer-brand-col,
+  .yoyo-footer-motion .yoyo-footer-menu-col,
+  .yoyo-footer-motion .yoyo-footer-contact,
+  .yoyo-footer-motion .yoyo-footer-bottom,
+  .yoyo-mobile-menu .yoyo-mobile-link {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .yoyo-header-inner,
+  .yoyo-hero-copy > h1,
+  .yoyo-hero-subtext,
+  .yoyo-hero-actions,
+  .yoyo-hero-picture,
+  .yoyo-hero-image,
+  .yoyo-business-bg-img,
+  .yoyo-business-img,
+  .yoyo-cta-circle,
+  .yoyo-mobile-menu {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .yoyo-btn,
@@ -2233,8 +2661,18 @@ p {
   .yoyo-menu-btn,
   .yoyo-menu-bar,
   .yoyo-mobile-link,
+  .yoyo-logo-img,
   .yoyo-service-card,
+  .yoyo-service-img,
+  .yoyo-service-icon,
   .yoyo-carousel-btn,
+  .yoyo-carousel-btn svg,
+  .yoyo-how-icon-img,
+  .yoyo-how-badge,
+  .yoyo-trust-icon,
+  .yoyo-business-bg-img,
+  .yoyo-business-img,
+  .yoyo-growing-logo,
   .yoyo-faq-trigger,
   .yoyo-faq-plus-svg,
   .yoyo-faq-answer-wrap,
@@ -2242,9 +2680,10 @@ p {
   .yoyo-footer-contact-value,
   .yoyo-social-circle,
   .yoyo-footer-legal-link {
-    transition: none;
+    transition: none !important;
   }
 
+  .yoyo-btn:hover,
   .yoyo-btn:active,
   .yoyo-lang-option:active,
   .yoyo-nav-link:active,
@@ -2252,6 +2691,6 @@ p {
   .yoyo-mobile-link:active,
   .yoyo-carousel-btn:active,
   .yoyo-social-circle:active {
-    transform: none;
+    transform: none !important;
   }
 }

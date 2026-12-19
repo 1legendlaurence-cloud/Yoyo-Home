@@ -1,5 +1,5 @@
 import { Phone } from 'lucide-react';
-import { COPY, type CopyKey, type Lang, SETTINGS, buildWhatsAppUrl } from '../yoyo';
+import { COPY, type CopyKey, type Lang, SETTINGS, buildWhatsAppUrl, useRevealOnScroll } from '../yoyo';
 
 interface FooterProps {
   lang: Lang;
@@ -55,6 +55,7 @@ function SocialIcon({ name }: { name: 'facebook' | 'instagram' | 'tiktok' }) {
 
 export function Footer({ lang }: FooterProps) {
   const dict = COPY[lang];
+  const sectionReveal = useRevealOnScroll<HTMLElement>();
   const whatsappGeneralUrl = buildWhatsAppUrl('wa_general', lang);
 
   const hasPhone = SETTINGS.phone.trim().length > 0;
@@ -73,7 +74,11 @@ export function Footer({ lang }: FooterProps) {
   const socials = socialCandidates.filter((item) => item.href.length > 0);
 
   return (
-    <footer id="contact" className="yoyo-footer">
+    <footer
+      id="contact"
+      ref={sectionReveal.ref}
+      className={`yoyo-footer yoyo-footer-motion ${sectionReveal.isVisible ? 'is-visible' : ''}`}
+    >
       <div className="yoyo-container">
         <div className="yoyo-footer-grid">
           <div className="yoyo-footer-brand-col">

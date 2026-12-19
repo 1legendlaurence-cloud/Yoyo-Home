@@ -176,7 +176,7 @@ export function Services({ lang }: ServicesProps) {
       </div>
 
       <div
-        className="yoyo-carousel-outer"
+        className={`yoyo-carousel-outer yoyo-services-carousel ${sectionReveal.isVisible ? 'is-visible' : ''}`}
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onFocusCapture={() => setIsPaused(true)}
