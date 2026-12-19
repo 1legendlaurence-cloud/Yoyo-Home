@@ -1,0 +1,55 @@
+import { COPY, type Lang } from '../yoyo';
+
+interface HeroProps {
+  lang: Lang;
+}
+
+export function Hero({ lang }: HeroProps) {
+  const dict = COPY[lang];
+
+  return (
+    <section className="yoyo-hero" aria-labelledby="hero-title">
+      <div className="yoyo-container yoyo-hero-grid">
+        <div className="yoyo-hero-copy">
+          <h1 id="hero-title" data-i18n="hero_title">
+            {dict.hero_title}
+          </h1>
+          <p className="yoyo-hero-subtext" data-i18n="hero_text">
+            {dict.hero_text}
+          </p>
+          <div className="yoyo-hero-actions">
+            <a
+              href="#services"
+              className="yoyo-btn yoyo-btn-primary"
+              data-i18n="hero_button_primary"
+            >
+              {dict.hero_button_primary}
+            </a>
+            <a
+              href="#business"
+              className="yoyo-btn yoyo-btn-secondary"
+              data-i18n="hero_button_secondary"
+            >
+              {dict.hero_button_secondary}
+            </a>
+          </div>
+        </div>
+
+        <div className="yoyo-hero-visual">
+          <picture className="yoyo-hero-picture">
+            <source srcSet="/phone-in-circle.webp" type="image/webp" />
+            <img
+              src="/phone-in-circle.png"
+              alt="YoYo app on a phone"
+              width={648}
+              height={850}
+              className="yoyo-hero-image"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
+        </div>
+      </div>
+    </section>
+  );
+}

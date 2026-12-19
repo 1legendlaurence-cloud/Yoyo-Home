@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YoYo: One app for everyday life in Cameroon</title>
+    <meta
+      name="description"
+      content="Order food, book trips, and pay with MTN MoMo or Orange Money. YoYo makes daily life easier in Cameroon."
+    />
+    <meta name="theme-color" content="#F6F4EC" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --color-deep-green: #586C30;
+        --color-orange: #F49D5A;
+        --color-orange-hover: #F08A3C;
+        --color-lime: #B7D044;
+        --color-off-white: #F6F4EC;
+        --color-sand: #ECE8DA;
+        --color-lime-tint: #EEF3D2;
+        --color-soft-black: #1F2218;
+        --color-muted: #4A5040;
+        --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-body: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --radius-panel-phone: 28px;
+        --radius-panel-desktop: 40px;
+        --radius-card: 28px;
+        --radius-pill: 9999px;
+        --transition-ui: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        letter-spacing: normal;
+        text-transform: none;
+        box-shadow: none;
+        text-shadow: none;
+        border: 0;
+        outline: none;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--color-off-white);
+        color: var(--color-soft-black);
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--color-off-white);
+        color: var(--color-soft-black);
+        font-family: var(--font-body);
+        font-weight: 300;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+
+      @media (min-width: 1024px) {
+        body {
+          font-size: 19px;
+        }
+      }
+
+      :focus-visible {
+        background-color: var(--color-lime) !important;
+        color: var(--color-soft-black) !important;
+        border-radius: var(--radius-pill);
+        outline: none;
+        box-shadow: none;
+      }
+
+      .skip-link {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 100;
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 12px 24px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-lime);
+        color: var(--color-soft-black);
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 16px;
+        text-decoration: none;
+        transform: translateY(-160%);
+        transition: transform var(--transition-ui);
+      }
+
+      .skip-link:focus,
+      .skip-link:focus-visible {
+        transform: translateY(0);
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      @media (min-width: 1024px) {
+        .container {
+          padding: 0 40px;
+        }
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 72px;
+      }
+
+      @media (min-width: 1024px) {
+        .top-bar {
+          height: 80px;
+        }
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--color-soft-black);
+      }
+
+      .brand img {
+        height: 44px;
+        width: auto;
+        display: block;
+        border-radius: 8px;
+      }
+
+      .wordmark {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 28px;
+        line-height: 1;
+        color: var(--color-soft-black);
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        padding: 4px;
+        gap: 2px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-sand);
+      }
+
+      .lang-option {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        min-width: 48px;
+        padding: 0 14px;
+        border-radius: var(--radius-pill);
+        background-color: transparent;
+        color: var(--color-soft-black);
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 14px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color var(--transition-ui), color var(--transition-ui), transform var(--transition-ui);
+      }
+
+      .lang-option:active {
+        transform: scale(0.98);
+      }
+
+      .lang-option[aria-pressed="true"] {
+        background-color: var(--color-deep-green);
+        color: var(--color-off-white);
+      }
+
+      .section {
+        padding: 64px 0;
+      }
+
+      @media (min-width: 768px) {
+        .section {
+          padding: 88px 0;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .section {
+          padding: 120px 0;
+        }
+      }
+
+      .panel-wrap {
+        padding: 0 8px;
+      }
+
+      @media (min-width: 1024px) {
+        .panel-wrap {
+          padding: 0 16px;
+        }
+      }
+
+      .panel {
+        border-radius: var(--radius-panel-phone);
+        overflow: hidden;
+      }
+
+      @media (min-width: 1024px) {
+        .panel {
+          border-radius: var(--radius-panel-desktop);
+        }
+      }
+
+      .panel-lime {
+        background-color: var(--color-lime-tint);
+      }
+
+      .panel-sand {
+        background-color: var(--color-sand);
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 38px;
+        line-height: 1.08;
+        color: var(--color-soft-black);
+      }
+
+      @media (min-width: 768px) {
+        h1 {
+          font-size: 48px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        h1 {
+          font-size: 64px;
+        }
+      }
+
+      h2 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 30px;
+        line-height: 1.15;
+        color: var(--color-soft-black);
+      }
+
+      @media (min-width: 768px) {
+        h2 {
+          font-size: 36px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        h2 {
+          font-size: 44px;
+        }
+      }
+
+      h3 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 1.25;
+        color: var(--color-soft-black);
+      }
+
+      @media (min-width: 768px) {
+        h3 {
+          font-size: 22px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        h3 {
+          font-size: 24px;
+        }
+      }
+
+      p {
+        margin: 0;
+        max-width: 62ch;
+      }
+
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .actions {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 56px;
+        min-height: 48px;
+        padding: 0 28px;
+        border-radius: var(--radius-pill);
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--transition-ui), color var(--transition-ui), transform var(--transition-ui);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background-color: var(--color-orange);
+        color: var(--color-soft-black);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--color-orange-hover);
+      }
+
+      .btn-secondary {
+        background-color: var(--color-sand);
+        color: var(--color-soft-black);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--color-lime);
+      }
+
+      .card {
+        border-radius: var(--radius-card);
+        padding: 24px;
+        background-color: var(--color-sand);
+      }
+
+      @media (min-width: 1024px) {
+        .card {
+          padding: 32px;
+        }
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-off-white);
+        color: var(--color-soft-black);
+        font-family: var(--font-body);
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 1;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .btn,
+        .lang-option,
+        .skip-link {
+          transition: none;
+        }
+        .btn:active,
+        .lang-option:active {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link" data-i18n="access_skip">Skip to main content</a>
+
+    <header class="container">
+      <div class="top-bar">
+        <span class="brand">
+          <img src="/yoyo-logo.webp" alt="YoYo" width="37" height="44" />
+          <span class="wordmark">YoYo</span>
+        </span>
+
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="access_language">
+          <button type="button" class="lang-option" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-option" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="section" aria-labelledby="test-h1">
+        <div class="container stack">
+          <h1 id="test-h1" data-i18n="hero_title">One app for everyday life in Cameroon.</h1>
+          <p data-i18n="hero_text">
+            Order, book, and pay from your phone with MTN MoMo or Orange Money.
+          </p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" data-i18n="hero_button_primary">
+              Explore services
+            </button>
+            <button type="button" class="btn btn-secondary" data-i18n="hero_button_secondary">
+              Join as a business
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="panel-wrap">
+        <section class="panel panel-lime section" aria-labelledby="test-h2">
+          <div class="container stack">
+            <h2 id="test-h2" data-i18n="services_title">Everything you need, in one place.</h2>
+            <p data-i18n="services_text">Choose a service and get started in a few taps.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="section" aria-labelledby="test-h3">
+        <div class="container">
+          <div class="card stack">
+            <h3 id="test-h3" data-i18n="eats_name">YoYo Eats</h3>
+            <p data-i18n="eats_text">
+              Order meals from restaurants near you, with discounts and birthday gifts.
+            </p>
+            <div>
+              <span class="chip" data-i18n="eats_chip_menu">Menu</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = 'yoyo_lang';
+        var COPY = {
+          en: {
+            meta_title: 'YoYo: One app for everyday life in Cameroon',
+            meta_description:
+              'Order food, book trips, and pay with MTN MoMo or Orange Money. YoYo makes daily life easier in Cameroon.',
+            access_skip: 'Skip to main content',
+            access_language: 'Language',
+            hero_title: 'One app for everyday life in Cameroon.',
+            hero_text: 'Order, book, and pay from your phone with MTN MoMo or Orange Money.',
+            hero_button_primary: 'Explore services',
+            hero_button_secondary: 'Join as a business',
+            services_title: 'Everything you need, in one place.',
+            services_text: 'Choose a service and get started in a few taps.',
+            eats_name: 'YoYo Eats',
+            eats_text: 'Order meals from restaurants near you, with discounts and birthday gifts.',
+            eats_chip_menu: 'Menu'
+          },
+          fr: {
+            meta_title: 'YoYo : Une seule application pour votre vie de tous les jours au Cameroun',
+            meta_description:
+              'Commandez des repas, réservez vos voyages et payez avec MTN MoMo ou Orange Money. YoYo simplifie la vie de tous les jours au Cameroun.',
+            access_skip: 'Aller au contenu principal',
+            access_language: 'Langue',
+            hero_title: 'Une seule application pour votre vie de tous les jours au Cameroun.',
+            hero_text:
+              'Commandez, réservez et payez depuis votre téléphone avec MTN MoMo ou Orange Money.',
+            hero_button_primary: 'Découvrir les services',
+            hero_button_secondary: 'Rejoindre comme entreprise',
+            services_title: 'Tout ce dont vous avez besoin, au même endroit.',
+            services_text: 'Choisissez un service et commencez en quelques secondes.',
+            eats_name: 'YoYo Eats',
+            eats_text:
+              "Commandez des repas dans les restaurants près de chez vous, avec des réductions et des cadeaux d'anniversaire.",
+            eats_chip_menu: 'Menu'
+          }
+        };
+
+        function getInitialLang() {
+          try {
+            var saved = window.localStorage.getItem(STORAGE_KEY);
+            if (saved === 'en' || saved === 'fr') return saved;
+          } catch (e) {}
+          if (navigator.language && navigator.language.toLowerCase().indexOf('fr') === 0) {
+            return 'fr';
+          }
+          return 'en';
+        }
+
+        function setLang(lang) {
+          var dict = COPY[lang];
+          document.documentElement.lang = lang;
+          document.title = dict.meta_title;
+
+          var metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc) metaDesc.setAttribute('content', dict.meta_description);
+
+          var nodes = document.querySelectorAll('[data-i18n]');
+          for (var i = 0; i < nodes.length; i++) {
+            var key = nodes[i].getAttribute('data-i18n');
+            if (dict[key]) nodes[i].textContent = dict[key];
+          }
+
+          var ariaNodes = document.querySelectorAll('[data-i18n-aria-label]');
+          for (var j = 0; j < ariaNodes.length; j++) {
+            var ariaKey = ariaNodes[j].getAttribute('data-i18n-aria-label');
+            if (dict[ariaKey]) ariaNodes[j].setAttribute('aria-label', dict[ariaKey]);
+          }
+
+          var buttons = document.querySelectorAll('[data-lang]');
+          for (var k = 0; k < buttons.length; k++) {
+            buttons[k].setAttribute('aria-pressed', buttons[k].getAttribute('data-lang') === lang ? 'true' : 'false');
+          }
+
+          try {
+            window.localStorage.setItem(STORAGE_KEY, lang);
+          } catch (e) {}
+        }
+
+        var langButtons = document.querySelectorAll('[data-lang]');
+        for (var i = 0; i < langButtons.length; i++) {
+          langButtons[i].addEventListener('click', function () {
+            setLang(this.getAttribute('data-lang'));
+          });
+        }
+
+        setLang(getInitialLang());
+      })();
+    </script>
+  </body>
+</html>

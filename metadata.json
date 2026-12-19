@@ -1,0 +1,6 @@
+{
+  "name": "YoYo",
+  "description": "Order food, book trips, and pay with MTN MoMo or Orange Money. YoYo makes daily life easier in Cameroon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
