@@ -75,6 +75,10 @@ export function EatsOwnerSignIn({
         lockedMsg: (min: number) => `Trop d’essais. Réessayez dans ${min} min.`,
         secretMissing:
           'La connexion par code PIN n’est pas encore configurée. Contactez l’équipe YoYo.',
+        unauthorizedDomain: (host: string) =>
+          `Ce domaine (${host}) n’est pas encore autorisé pour la connexion Google. Ajoutez-le dans Firebase Authentication → Paramètres → Domaines autorisés.`,
+        popupBlocked:
+          'La fenêtre Google a été bloquée par votre navigateur. Autorisez les fenêtres contextuelles et réessayez.',
         back: 'Retour',
       }
     : {
@@ -91,6 +95,10 @@ export function EatsOwnerSignIn({
         lockedMsg: (min: number) => `Too many tries. Wait ${min} min.`,
         secretMissing:
           'PIN sign-in is not configured yet. Please contact the YoYo team.',
+        unauthorizedDomain: (host: string) =>
+          `This domain (${host}) is not authorized for Google sign-in yet. Add it in Firebase Authentication → Settings → Authorized domains.`,
+        popupBlocked:
+          'The Google sign-in pop-up was blocked by your browser. Allow pop-ups and try again.',
         back: 'Back',
       };
 
@@ -223,8 +231,20 @@ export function EatsOwnerSignIn({
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
       onSignedIn();
-    } catch {
-      setErrorMsg(dict.error_generic);
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setErrorMsg(null);
+      } else if (code === 'auth/unauthorized-domain') {
+        setErrorMsg(copy.unauthorizedDomain(window.location.hostname));
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMsg(copy.popupBlocked);
+      } else {
+        setErrorMsg(dict.error_generic);
+      }
     } finally {
       inFlightRef.current = false;
       setGoogleLoading(false);

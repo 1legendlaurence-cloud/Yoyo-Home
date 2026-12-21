@@ -100,14 +100,14 @@ export function EatsHome({
         title: 'Vous avez un restaurant ?',
         body: 'Touchez l’icône boutique en haut à droite pour gérer votre espace.',
         remindLater: 'Me rappeler plus tard',
-        notInterested: 'Pas intéressé',
+        interested: 'Intéressé',
       }
     : {
         ownerBtnLabel: 'Owner sign in',
         title: 'Own a restaurant?',
         body: 'Tap the store icon at the top right anytime to manage it.',
         remindLater: 'Remind me later',
-        notInterested: 'Not interested',
+        interested: 'Interested',
       };
 
   useEffect(() => {
@@ -127,13 +127,14 @@ export function EatsHome({
     setOwnerPromptVisible(false);
   };
 
-  const handleNotInterested = () => {
+  const handleInterested = () => {
     try {
       window.localStorage.setItem(OWNER_PROMPT_KEY, 'dismissed');
     } catch {
       // Ignore storage errors
     }
     setOwnerPromptVisible(false);
+    onOpenOwnerSignIn?.();
   };
 
   useEffect(() => {
@@ -312,17 +313,17 @@ export function EatsHome({
           <div className="eats-owner-prompt-actions">
             <button
               type="button"
-              className="eats-owner-prompt-btn is-primary"
+              className="eats-owner-prompt-btn is-secondary"
               onClick={handleRemindLater}
             >
               {promptCopy.remindLater}
             </button>
             <button
               type="button"
-              className="eats-owner-prompt-btn is-quiet"
-              onClick={handleNotInterested}
+              className="eats-owner-prompt-btn is-primary"
+              onClick={handleInterested}
             >
-              {promptCopy.notInterested}
+              {promptCopy.interested}
             </button>
           </div>
         </div>

@@ -6713,22 +6713,21 @@ p {
 }
 
 .eats-owner-prompt-btn.is-primary {
+  background-color: var(--color-orange);
+  color: #ffffff;
+}
+
+.eats-owner-prompt-btn.is-primary:hover {
+  background-color: var(--color-orange-hover);
+}
+
+.eats-owner-prompt-btn.is-secondary {
   background-color: #eef3e2;
   color: #3f571d;
 }
 
-.eats-owner-prompt-btn.is-primary:hover {
+.eats-owner-prompt-btn.is-secondary:hover {
   background-color: #e3ecd0;
-}
-
-.eats-owner-prompt-btn.is-quiet {
-  background-color: transparent;
-  color: #7c7d74;
-}
-
-.eats-owner-prompt-btn.is-quiet:hover {
-  background-color: #f1eee5;
-  color: #1f2a1b;
 }
 
 @media (prefers-reduced-motion: reduce) {
