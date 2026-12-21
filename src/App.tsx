@@ -8,7 +8,10 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { HowItWorks } from './components/HowItWorks';
 import { Services } from './components/Services';
+import { ServicesPage } from './components/ServicesPage';
 import { Trust } from './components/Trust';
+import { EatsApp } from './eats/EatsApp';
+import { EatsTestPage } from './eats/EatsTestPage';
 import {
   COPY,
   type Lang,
@@ -17,17 +20,77 @@ import {
   saveLanguage,
 } from './yoyo';
 
+function normalizeRoutePath(rawPath: string): string {
+  const normalized = rawPath.replace(/\/+$/, '') || '/';
+  if (normalized === '/services') return '/services';
+  if (normalized === '/eats') return '/eats';
+  if (normalized === '/eats-test') return '/eats-test';
+  return '/';
+}
+
+function getCurrentPath(): string {
+  if (typeof window === 'undefined') return '/';
+  return normalizeRoutePath(window.location.pathname);
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => getInitialLanguage());
+  const [currentPath, setCurrentPath] = useState<string>(() => getCurrentPath());
 
   useEffect(() => {
     applyDocumentLanguage(lang);
   }, [lang]);
 
+  useEffect(() => {
+    const scrollAfterRoute = (hash?: string) => {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cleanHash = (hash || '').replace(/^#/, '');
+      if (cleanHash) {
+        window.requestAnimationFrame(() => {
+          const target = document.getElementById(cleanHash);
+          if (target) {
+            target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+
+    const handlePopState = () => {
+      setCurrentPath(getCurrentPath());
+      scrollAfterRoute(window.location.hash);
+    };
+
+    const handleNavigate = (event: Event) => {
+      const detail = (event as CustomEvent<{ path?: string; hash?: string }>).detail;
+      const nextPath = normalizeRoutePath(detail?.path || '/');
+      setCurrentPath(nextPath);
+      scrollAfterRoute(detail?.hash);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('yoyo:navigate', handleNavigate);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('yoyo:navigate', handleNavigate);
+    };
+  }, []);
+
   const handleLanguageChange = (nextLang: Lang) => {
     setLang(nextLang);
     saveLanguage(nextLang);
   };
+
+  if (currentPath === '/eats') {
+    return <EatsApp lang={lang} onLanguageChange={handleLanguageChange} />;
+  }
+
+  if (currentPath === '/eats-test') {
+    return <EatsTestPage lang={lang} onLanguageChange={handleLanguageChange} />;
+  }
 
   return (
     <div id="top" className="min-h-[100dvh] bg-[var(--color-off-white)] text-[var(--color-soft-black)]">
@@ -35,20 +98,26 @@ export default function App() {
         {COPY[lang].access_skip}
       </a>
 
-      <Header lang={lang} onLanguageChange={handleLanguageChange} />
+      <Header lang={lang} currentPath={currentPath} onLanguageChange={handleLanguageChange} />
 
       <main id="main-content">
-        <Hero lang={lang} />
-        <Services lang={lang} />
-        <HowItWorks lang={lang} />
-        <Trust lang={lang} />
-        <ForBusinesses lang={lang} />
-        <Growing lang={lang} />
-        <Faq lang={lang} />
-        <FinalCta lang={lang} />
+        {currentPath === '/services' ? (
+          <ServicesPage lang={lang} />
+        ) : (
+          <>
+            <Hero lang={lang} />
+            <Services lang={lang} />
+            <HowItWorks lang={lang} />
+            <Trust lang={lang} />
+            <ForBusinesses lang={lang} />
+            <Growing lang={lang} />
+            <Faq lang={lang} />
+            <FinalCta lang={lang} />
+          </>
+        )}
       </main>
 
-      <Footer lang={lang} />
+      <Footer lang={lang} currentPath={currentPath} />
     </div>
   );
 }

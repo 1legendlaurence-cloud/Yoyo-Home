@@ -4,7 +4,8 @@ import {
   SERVICES,
   type Lang,
   type ServiceItem,
-  buildWhatsAppUrl,
+  navigateTo,
+  resolveEatsUrl,
   useRevealOnScroll,
 } from '../yoyo';
 
@@ -192,8 +193,8 @@ export function Services({ lang }: ServicesProps) {
           aria-label={dict.services_title}
         >
           {SERVICES.map((service) => {
-            const href =
-              service.link || (service.whatsappKey ? buildWhatsAppUrl(service.whatsappKey, lang) : '');
+            const isEats = service.destination === 'eats';
+            const href = isEats ? resolveEatsUrl(lang, service.whatsappKey) : '';
 
             return (
               <article
@@ -226,16 +227,30 @@ export function Services({ lang }: ServicesProps) {
                 </div>
 
                 <div className="yoyo-service-footer">
-                  {service.button && href && (
+                  {isEats ? (
                     <a
                       href={href}
-                      target={service.link ? undefined : '_blank'}
-                      rel={service.link ? undefined : 'noopener noreferrer'}
+                      target={href.startsWith('http') ? '_blank' : undefined}
+                      rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      onClick={(event) => {
+                        if (href.startsWith('/')) {
+                          event.preventDefault();
+                          navigateTo(href);
+                        }
+                      }}
                       className="yoyo-btn yoyo-btn-primary yoyo-service-cta"
                       data-i18n={service.button}
                     >
                       {dict[service.button]}
                     </a>
+                  ) : (
+                    <span
+                      className="yoyo-btn yoyo-btn-inactive yoyo-service-cta"
+                      aria-disabled="true"
+                      data-i18n="services_page_booking_status"
+                    >
+                      {dict.services_page_booking_status}
+                    </span>
                   )}
                 </div>
               </article>

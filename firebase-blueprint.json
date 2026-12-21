@@ -1,0 +1,583 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Platform administrator UID marker document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Industry": {
+      "title": "Industry",
+      "description": "Platform industry grouping such as Food and Beverage.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "vendorLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "productLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "vendorLabel", "productLabel", "isActive", "createdAt", "updatedAt"]
+    },
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Restaurant tenant belonging to the Food and Beverage industry.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "whatsapp": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "mtnMomoNumber": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "orangeMoneyNumber": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "coverPhotoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "estimatedDeliveryMinutes": {
+          "type": "integer",
+          "description": "Estimated delivery time in minutes set by the restaurant."
+        },
+        "deliveryFee": {
+          "type": "integer",
+          "description": "Flat delivery fee in whole FCFA."
+        },
+        "isOpen": {
+          "type": "boolean"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "industryId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 64
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "slug",
+        "phone",
+        "whatsapp",
+        "mtnMomoNumber",
+        "orangeMoneyNumber",
+        "logoUrl",
+        "coverPhotoUrl",
+        "estimatedDeliveryMinutes",
+        "deliveryFee",
+        "isOpen",
+        "isActive",
+        "industryId",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TenantMember": {
+      "title": "TenantMember",
+      "description": "Links a signed-in user UID to the restaurant they manage.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "restaurantId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "restaurantId", "role", "createdAt"]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "Menu section heading belonging to a restaurant.",
+      "type": "object",
+      "properties": {
+        "restaurantId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["restaurantId", "name", "sortOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Individual dish offered by a restaurant.",
+      "type": "object",
+      "properties": {
+        "restaurantId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "categoryId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "priceFcfa": {
+          "type": "integer",
+          "description": "Whole number of FCFA."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "isAvailable": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "restaurantId",
+        "categoryId",
+        "name",
+        "description",
+        "priceFcfa",
+        "photoUrl",
+        "isAvailable",
+        "sortOrder",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiscountCode": {
+      "title": "DiscountCode",
+      "description": "Promotional discount code scoped to one restaurant.",
+      "type": "object",
+      "properties": {
+        "restaurantId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["percent", "fixed"]
+        },
+        "value": {
+          "type": "integer"
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "minOrderAmount": {
+          "type": "integer"
+        },
+        "useLimit": {
+          "type": "integer"
+        },
+        "usedCount": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "restaurantId",
+        "code",
+        "type",
+        "value",
+        "startsAt",
+        "endsAt",
+        "minOrderAmount",
+        "useLimit",
+        "usedCount",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer food order restricted to restaurant members and admins.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "restaurantId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 260
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "items": {
+          "type": "array",
+          "description": "Snapshot list of ordered items (max 50)."
+        },
+        "itemsTotal": {
+          "type": "integer"
+        },
+        "discountTotal": {
+          "type": "integer"
+        },
+        "deliveryFee": {
+          "type": "integer"
+        },
+        "finalTotal": {
+          "type": "integer"
+        },
+        "discountCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["mobile_money", "cash"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "paid"]
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["new", "preparing", "on_the_way", "delivered", "cancelled"]
+        },
+        "privateToken": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "customerRef": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "restaurantId",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "note",
+        "items",
+        "itemsTotal",
+        "discountTotal",
+        "deliveryFee",
+        "finalTotal",
+        "discountCode",
+        "paymentMethod",
+        "paymentStatus",
+        "orderStatus",
+        "privateToken",
+        "customerRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderStatusToken": {
+      "title": "OrderStatusToken",
+      "description": "Non-PII customer status snapshot keyed by an unguessable private token.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "restaurantId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "restaurantName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "restaurantPhone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "restaurantWhatsapp": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "mtnMomoNumber": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "orangeMoneyNumber": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "items": {
+          "type": "array"
+        },
+        "itemsTotal": {
+          "type": "integer"
+        },
+        "discountTotal": {
+          "type": "integer"
+        },
+        "deliveryFee": {
+          "type": "integer"
+        },
+        "finalTotal": {
+          "type": "integer"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["mobile_money", "cash"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "paid"]
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["new", "preparing", "on_the_way", "delivered", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "orderNumber",
+        "restaurantId",
+        "restaurantName",
+        "restaurantPhone",
+        "restaurantWhatsapp",
+        "mtnMomoNumber",
+        "orangeMoneyNumber",
+        "items",
+        "itemsTotal",
+        "discountTotal",
+        "deliveryFee",
+        "finalTotal",
+        "paymentMethod",
+        "paymentStatus",
+        "orderStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin role marker docs (read own only, client writes denied)."
+    },
+    "/industries/{industryId}": {
+      "schema": { "$ref": "#/entities/Industry" },
+      "description": "Active platform industries readable publicly; admin writes only."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Active restaurants readable publicly; writes by members or admin."
+    },
+    "/restaurants/{restaurantId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/TenantMember" },
+      "description": "Links authenticated Firebase UIDs to managed restaurant."
+    },
+    "/restaurants/{restaurantId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Menu categories scoped under a restaurant."
+    },
+    "/restaurants/{restaurantId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Dishes scoped under a restaurant."
+    },
+    "/restaurants/{restaurantId}/discountCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/DiscountCode" },
+      "description": "Restaurant discount codes; list restricted to members/admin, single lookup by code ID."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer orders; read/list/update strictly restricted to restaurant members or admin."
+    },
+    "/orderStatusTokens/{token}": {
+      "schema": { "$ref": "#/entities/OrderStatusToken" },
+      "description": "Non-PII order status lookup keyed by private unguessable token; list denied."
+    }
+  }
+}

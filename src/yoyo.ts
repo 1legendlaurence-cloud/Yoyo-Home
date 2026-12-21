@@ -18,7 +18,9 @@ export const SETTINGS = {
     tiktok: '',
   },
   links: {
-    eats: '',
+    // Points to the built-in YoYo Eats app. Change to 'https://eats.yoyo237.com' when deployed on its own subdomain.
+    eats: '/eats',
+    // Inactive until YoYo Bookings launches.
     booking: '',
     terms: '',
     privacy: '',
@@ -176,6 +178,21 @@ export const COPY = {
     wa_meal_plan: 'Hello YoYo, I would like to start a meal plan.',
     wa_tickets: 'Hello YoYo, I would like to buy tickets.',
     wa_birthday: 'Hello YoYo, I would like to order a birthday gift.',
+
+    // Minimalist Services page
+    services_page_title: 'Simple everyday services.',
+    services_page_subtext: 'Food, rides, and daily essentials built for Douala.',
+    services_page_btn_discover: 'Discover',
+    services_page_btn_learn: 'Learn more',
+    services_page_major_title: 'Our services',
+    services_page_eats_desc: 'Order meals from restaurants near you.',
+    services_page_eats_cta: 'Open YoYo Eats',
+    services_page_booking_name: 'YoYo Bookings',
+    services_page_booking_desc: 'Bus seats, rides, tickets, and delivery.',
+    services_page_booking_status: 'Coming soon',
+    services_page_contact_title: 'Get in touch',
+    services_page_contact_text: 'Questions or partnerships? Reach our team anytime.',
+    services_page_contact_btn: 'Chat on WhatsApp',
   },
   fr: {
     // Page details
@@ -328,6 +345,21 @@ export const COPY = {
     wa_meal_plan: 'Bonjour YoYo, je voudrais commencer un plan repas.',
     wa_tickets: 'Bonjour YoYo, je voudrais acheter des billets.',
     wa_birthday: "Bonjour YoYo, je voudrais commander un cadeau d'anniversaire.",
+
+    // Minimalist Services page
+    services_page_title: 'Des services simples au quotidien.',
+    services_page_subtext: "Repas, trajets et essentiels pensés pour Douala.",
+    services_page_btn_discover: 'Découvrir',
+    services_page_btn_learn: 'En savoir plus',
+    services_page_major_title: 'Nos services',
+    services_page_eats_desc: 'Commandez des repas dans les restaurants près de chez vous.',
+    services_page_eats_cta: 'Ouvrir YoYo Eats',
+    services_page_booking_name: 'YoYo Bookings',
+    services_page_booking_desc: 'Places de bus, trajets, billets et livraisons.',
+    services_page_booking_status: 'Bientôt disponible',
+    services_page_contact_title: 'Contactez-nous',
+    services_page_contact_text: 'Une question ou un partenariat ? Écrivez à notre équipe.',
+    services_page_contact_btn: 'Écrire sur WhatsApp',
   },
 } as const;
 
@@ -349,6 +381,7 @@ export interface ServiceItem {
   text: CopyKey;
   button: CopyKey;
   link: string;
+  destination: 'eats' | 'booking';
   whatsappKey: WhatsAppKey;
   icon: 'eats' | 'booking' | 'delivery' | 'meal_plan' | 'tickets' | 'birthday';
   iconBg: 'deep-green' | 'orange' | 'lime' | 'muted';
@@ -362,6 +395,7 @@ export const SERVICES: ServiceItem[] = [
     text: 'eats_text',
     button: 'eats_button',
     link: SETTINGS.links.eats,
+    destination: 'eats',
     whatsappKey: 'wa_eats',
     icon: 'eats',
     iconBg: 'deep-green',
@@ -373,6 +407,7 @@ export const SERVICES: ServiceItem[] = [
     text: 'booking_text',
     button: 'booking_button',
     link: SETTINGS.links.booking,
+    destination: 'booking',
     whatsappKey: 'wa_booking',
     icon: 'booking',
     iconBg: 'orange',
@@ -383,7 +418,8 @@ export const SERVICES: ServiceItem[] = [
     name: 'delivery_name',
     text: 'delivery_text',
     button: 'delivery_button',
-    link: '',
+    link: SETTINGS.links.booking,
+    destination: 'booking',
     whatsappKey: 'wa_delivery',
     icon: 'delivery',
     iconBg: 'deep-green',
@@ -394,7 +430,8 @@ export const SERVICES: ServiceItem[] = [
     name: 'meal_plan_name',
     text: 'meal_plan_text',
     button: 'meal_plan_button',
-    link: '',
+    link: SETTINGS.links.eats,
+    destination: 'eats',
     whatsappKey: 'wa_meal_plan',
     icon: 'meal_plan',
     iconBg: 'lime',
@@ -405,7 +442,8 @@ export const SERVICES: ServiceItem[] = [
     name: 'booking_chip_tickets',
     text: 'tickets_text',
     button: 'tickets_button',
-    link: '',
+    link: SETTINGS.links.booking,
+    destination: 'booking',
     whatsappKey: 'wa_tickets',
     icon: 'tickets',
     iconBg: 'orange',
@@ -416,7 +454,8 @@ export const SERVICES: ServiceItem[] = [
     name: 'eats_chip_birthday',
     text: 'birthday_text',
     button: 'birthday_button',
-    link: '',
+    link: SETTINGS.links.eats,
+    destination: 'eats',
     whatsappKey: 'wa_birthday',
     icon: 'birthday',
     iconBg: 'lime',
@@ -470,6 +509,19 @@ export function buildWhatsAppUrl(messageKey: WhatsAppKey, lang: Lang): string {
   const cleanNumber = SETTINGS.whatsapp.replace(/[^\d]/g, '');
   const text = encodeURIComponent(COPY[lang][messageKey]);
   return `https://wa.me/${cleanNumber || SETTINGS.whatsapp}?text=${text}`;
+}
+
+export function resolveEatsUrl(lang: Lang, fallbackKey: WhatsAppKey = 'wa_eats'): string {
+  return SETTINGS.links.eats.trim() || buildWhatsAppUrl(fallbackKey, lang);
+}
+
+export function navigateTo(path: string, hash?: string): void {
+  if (typeof window === 'undefined') return;
+  const target = hash ? `${path}#${hash.replace(/^#/, '')}` : path;
+  if (window.location.pathname + window.location.hash !== target) {
+    window.history.pushState({}, '', target);
+  }
+  window.dispatchEvent(new CustomEvent('yoyo:navigate', { detail: { path, hash } }));
 }
 
 export function useRevealOnScroll<T extends HTMLElement>() {

@@ -1,14 +1,23 @@
 import { Phone } from 'lucide-react';
-import { COPY, type CopyKey, type Lang, SETTINGS, buildWhatsAppUrl, useRevealOnScroll } from '../yoyo';
+import {
+  COPY,
+  type CopyKey,
+  type Lang,
+  SETTINGS,
+  buildWhatsAppUrl,
+  navigateTo,
+  useRevealOnScroll,
+} from '../yoyo';
 
 interface FooterProps {
   lang: Lang;
+  currentPath: string;
 }
 
-const NAV_ITEMS: ReadonlyArray<{ key: CopyKey; href: string }> = [
-  { key: 'header_nav_services', href: '#services' },
-  { key: 'header_nav_how', href: '#how-it-works' },
-  { key: 'header_nav_business', href: '#business' },
+const NAV_ITEMS: ReadonlyArray<{ key: CopyKey; href: string; route: string; hash?: string }> = [
+  { key: 'header_nav_services', href: '/services', route: '/services' },
+  { key: 'header_nav_how', href: '/#how-it-works', route: '/', hash: 'how-it-works' },
+  { key: 'header_nav_business', href: '/#business', route: '/', hash: 'business' },
 ];
 
 function WhatsAppIcon() {
@@ -53,7 +62,7 @@ function SocialIcon({ name }: { name: 'facebook' | 'instagram' | 'tiktok' }) {
   );
 }
 
-export function Footer({ lang }: FooterProps) {
+export function Footer({ lang, currentPath }: FooterProps) {
   const dict = COPY[lang];
   const sectionReveal = useRevealOnScroll<HTMLElement>();
   const whatsappGeneralUrl = buildWhatsAppUrl('wa_general', lang);
@@ -73,6 +82,34 @@ export function Footer({ lang }: FooterProps) {
   ];
   const socials = socialCandidates.filter((item) => item.href.length > 0);
 
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (currentPath !== '/') {
+      navigateTo('/');
+      return;
+    }
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+  };
+
+  const handleMenuClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    item: (typeof NAV_ITEMS)[number]
+  ) => {
+    event.preventDefault();
+    if (item.route === '/services') {
+      navigateTo('/services');
+    } else if (currentPath === '/') {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const target = item.hash ? document.getElementById(item.hash) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+    } else {
+      navigateTo('/', item.hash);
+    }
+  };
+
   return (
     <footer
       id="contact"
@@ -82,17 +119,16 @@ export function Footer({ lang }: FooterProps) {
       <div className="yoyo-container">
         <div className="yoyo-footer-grid">
           <div className="yoyo-footer-brand-col">
-            <a href="#top" className="yoyo-brand yoyo-footer-brand">
+            <a href="/" className="yoyo-brand yoyo-footer-brand" onClick={handleBrandClick} aria-label="YoYo">
               <img
-                src="/yoyo-logo.webp"
+                src="/yoyo-logo-new.png"
                 alt="YoYo"
-                width={30}
-                height={36}
+                width={1447}
+                height={569}
                 loading="lazy"
                 decoding="async"
                 className="yoyo-logo-img yoyo-footer-logo-img"
               />
-              <span className="yoyo-wordmark yoyo-footer-wordmark">YoYo</span>
             </a>
 
             <p className="yoyo-footer-tagline" data-i18n="footer_tagline">
@@ -121,6 +157,7 @@ export function Footer({ lang }: FooterProps) {
                   href={item.href}
                   className="yoyo-footer-link"
                   data-i18n={item.key}
+                  onClick={(event) => handleMenuClick(event, item)}
                 >
                   {dict[item.key]}
                 </a>

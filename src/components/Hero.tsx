@@ -1,4 +1,4 @@
-import { COPY, type Lang } from '../yoyo';
+import { COPY, type Lang, navigateTo } from '../yoyo';
 
 interface HeroProps {
   lang: Lang;
@@ -6,6 +6,11 @@ interface HeroProps {
 
 export function Hero({ lang }: HeroProps) {
   const dict = COPY[lang];
+
+  const handleExploreClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    navigateTo('/services');
+  };
 
   return (
     <section className="yoyo-hero" aria-labelledby="hero-title">
@@ -19,9 +24,10 @@ export function Hero({ lang }: HeroProps) {
           </p>
           <div className="yoyo-hero-actions">
             <a
-              href="#services"
+              href="/services"
               className="yoyo-btn yoyo-btn-primary"
               data-i18n="hero_button_primary"
+              onClick={handleExploreClick}
             >
               {dict.hero_button_primary}
             </a>

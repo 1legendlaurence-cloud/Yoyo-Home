@@ -18,6 +18,7 @@
   /* Typography */
   --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-body: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-hand: "Caveat", cursive;
 
   /* Base unit & spacing */
   --space-unit: 8px;
@@ -228,6 +229,18 @@ p {
   flex-shrink: 0;
 }
 
+.yoyo-logo-full {
+  height: 30px;
+  width: auto;
+  border-radius: 0;
+}
+
+@media (min-width: 1024px) {
+  .yoyo-logo-full {
+    height: 36px;
+  }
+}
+
 /* Layout containers */
 .yoyo-container {
   width: 100%;
@@ -389,6 +402,17 @@ p {
   background-color: var(--color-lime);
 }
 
+.yoyo-btn-inactive {
+  background-color: var(--color-off-white);
+  color: var(--color-muted);
+  cursor: default;
+  pointer-events: none;
+}
+
+.yoyo-btn-inactive:active {
+  transform: none;
+}
+
 /* Language switch */
 .yoyo-lang-switch {
   display: inline-flex;
@@ -503,7 +527,8 @@ p {
   }
 }
 
-.yoyo-nav-link:hover {
+.yoyo-nav-link:hover,
+.yoyo-nav-link.is-active {
   background-color: var(--color-lime-tint);
 }
 
@@ -625,7 +650,8 @@ p {
   transition: background-color var(--transition-ui), color var(--transition-ui), transform var(--transition-ui);
 }
 
-.yoyo-mobile-link:hover {
+.yoyo-mobile-link:hover,
+.yoyo-mobile-link.is-active {
   background-color: var(--color-lime-tint);
 }
 
@@ -1614,10 +1640,16 @@ p {
 }
 
 .yoyo-growing-logo {
-  height: 72px;
+  height: 44px;
   width: auto;
   display: block;
-  border-radius: 12px;
+  border-radius: 0;
+}
+
+@media (min-width: 1024px) {
+  .yoyo-growing-logo {
+    height: 52px;
+  }
 }
 
 .yoyo-growing-text {
@@ -1910,15 +1942,15 @@ p {
 }
 
 .yoyo-footer-logo-img {
-  height: 28px;
+  height: 26px;
   width: auto;
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 @media (min-width: 640px) {
   .yoyo-footer-logo-img {
-    height: 36px;
-    border-radius: 10px;
+    height: 32px;
+    border-radius: 0;
   }
 }
 
@@ -2543,6 +2575,455 @@ p {
 .yoyo-footer-motion.is-visible .yoyo-footer-contact { transition-delay: 140ms; }
 .yoyo-footer-motion.is-visible .yoyo-footer-bottom { transition-delay: 200ms; }
 
+/* ==========================================================================
+   Minimalist Services Page
+   ========================================================================== */
+
+.yoyo-sp {
+  background-color: var(--color-off-white);
+}
+
+.yoyo-sp-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 460px;
+  padding-top: 64px;
+  padding-bottom: 72px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-hero {
+    min-height: 560px;
+    padding-top: 88px;
+    padding-bottom: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-hero {
+    min-height: 640px;
+    padding-top: 104px;
+    padding-bottom: 112px;
+  }
+}
+
+.yoyo-sp-bg-icon-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.9) 24%,
+    rgba(0, 0, 0, 0.42) 44%,
+    rgba(0, 0, 0, 0.1) 56%,
+    transparent 65%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.9) 24%,
+    rgba(0, 0, 0, 0.42) 44%,
+    rgba(0, 0, 0, 0.1) 56%,
+    transparent 65%
+  );
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-bg-icon-wrap {
+    -webkit-mask-image: linear-gradient(
+      to top,
+      transparent 0%,
+      rgba(0, 0, 0, 0.32) 18%,
+      rgba(0, 0, 0, 0.78) 44%,
+      black 68%,
+      black 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      transparent 0%,
+      rgba(0, 0, 0, 0.32) 18%,
+      rgba(0, 0, 0, 0.78) 44%,
+      black 68%,
+      black 100%
+    );
+  }
+}
+
+.yoyo-sp-bg-icon {
+  position: absolute;
+  width: 280px;
+  max-width: none;
+  height: auto;
+  left: 50%;
+  right: auto;
+  top: -40px;
+  bottom: auto;
+  margin-left: -140px;
+  opacity: 0.2;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation:
+    yoyoIconMobileIn 900ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both,
+    yoyoIconMobileFloat 9s ease-in-out 980ms infinite;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-bg-icon {
+    width: 680px;
+    left: auto;
+    top: auto;
+    margin-left: 0;
+    right: -210px;
+    bottom: -150px;
+    opacity: 0.2;
+    animation:
+      yoyoIconIn 900ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both,
+      yoyoIconFloat 9s ease-in-out 980ms infinite;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-bg-icon {
+    width: 840px;
+    right: -220px;
+    bottom: -195px;
+    opacity: 0.22;
+  }
+}
+
+@media (min-width: 1280px) {
+  .yoyo-sp-bg-icon {
+    width: 940px;
+    right: -200px;
+    bottom: -220px;
+  }
+}
+
+@keyframes yoyoIconMobileIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.95);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes yoyoIconMobileFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes yoyoIconIn {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg) scale(0.92) translate(28px, 28px);
+  }
+  to {
+    transform: rotate(-18deg) scale(1) translate(0, 0);
+  }
+}
+
+@keyframes yoyoIconFloat {
+  0%,
+  100% {
+    transform: rotate(-18deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-16deg) translate3d(-10px, -14px, 0);
+  }
+}
+
+.yoyo-sp-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.yoyo-sp-hero-copy {
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-hero-copy {
+    margin-left: 0;
+    margin-right: 0;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+.yoyo-sp-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1.08;
+  color: var(--color-soft-black);
+  animation: yoyoRiseIn 620ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-title {
+    font-size: 52px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-title {
+    font-size: 60px;
+  }
+}
+
+.yoyo-sp-subtext {
+  margin: 0;
+  max-width: 480px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--color-soft-black);
+  animation: yoyoRiseIn 620ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-subtext {
+    font-size: 20px;
+    color: var(--color-muted);
+  }
+}
+
+.yoyo-sp-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+  animation: yoyoRiseIn 620ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-hero-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Major services */
+.yoyo-sp-major {
+  padding-top: 56px;
+  padding-bottom: 64px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-major {
+    padding-top: 72px;
+    padding-bottom: 88px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-major {
+    padding-top: 88px;
+    padding-bottom: 104px;
+  }
+}
+
+.yoyo-sp-section-title {
+  margin: 0 0 28px 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--color-soft-black);
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-section-title {
+    font-size: 38px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-section-title {
+    font-size: 42px;
+  }
+}
+
+.yoyo-sp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.yoyo-sp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  border-radius: var(--radius-card);
+  padding: 28px;
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 540ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 540ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color var(--transition-ui);
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-card {
+    padding: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-card {
+    padding: 40px;
+  }
+}
+
+.yoyo-sp-major .is-visible .yoyo-sp-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yoyo-sp-major .is-visible .yoyo-sp-card:nth-child(1) {
+  transition-delay: 60ms;
+}
+
+.yoyo-sp-major .is-visible .yoyo-sp-card:nth-child(2) {
+  transition-delay: 150ms;
+}
+
+.yoyo-sp-card-eats {
+  background-color: var(--color-sand);
+}
+
+.yoyo-sp-card-booking {
+  background-color: #EFECE1;
+}
+
+.yoyo-sp-card-logo-wrap {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+}
+
+.yoyo-sp-eats-logo {
+  height: 44px;
+  width: auto;
+  display: block;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-eats-logo {
+    height: 50px;
+  }
+}
+
+.yoyo-sp-bookings-logo {
+  height: 44px;
+  width: auto;
+  display: block;
+  opacity: 0.72;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-bookings-logo {
+    height: 50px;
+  }
+}
+
+.yoyo-sp-card-desc {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--color-muted);
+  max-width: 440px;
+}
+
+.yoyo-sp-card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* Get in touch panel */
+.yoyo-sp-contact-wrap {
+  padding-bottom: 56px;
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-contact-wrap {
+    padding-bottom: 72px;
+  }
+}
+
+.yoyo-sp-contact {
+  background-color: var(--color-lime-tint);
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-sp-contact {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-sp-contact {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+}
+
+.yoyo-sp-contact-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.yoyo-sp-contact-inner .yoyo-sp-section-title {
+  margin-bottom: 0;
+}
+
+.yoyo-sp-contact-text {
+  margin: 0;
+  max-width: 460px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
 /* Tactile hover micro-interactions (pointer devices only) */
 @media (hover: hover) {
   .yoyo-btn:hover {
@@ -2553,8 +3034,23 @@ p {
     transform: scale(0.97);
   }
 
+  .yoyo-btn-inactive:hover,
+  .yoyo-btn-inactive:active {
+    transform: none;
+  }
+
   .yoyo-brand:hover .yoyo-logo-img {
-    transform: scale(1.06) rotate(-4deg);
+    transform: scale(1.03);
+  }
+
+  .yoyo-sp-major .is-visible .yoyo-sp-card-eats:hover {
+    transform: translateY(-4px);
+    transition-delay: 0ms;
+    transition-duration: 240ms;
+  }
+
+  .yoyo-sp-card-eats:hover .yoyo-sp-eats-logo {
+    transform: scale(1.03);
   }
 
   .yoyo-service-card:hover .yoyo-service-img {
@@ -2598,7 +3094,7 @@ p {
   }
 
   .yoyo-growing-logo:hover {
-    transform: scale(1.06) rotate(-4deg);
+    transform: scale(1.03);
   }
 
   .yoyo-footer-link:hover {
@@ -2621,6 +3117,7 @@ p {
   .yoyo-services-top .yoyo-services-header,
   .yoyo-services-top .yoyo-carousel-controls,
   .yoyo-services-carousel .yoyo-service-slide,
+  .yoyo-sp-card,
   .yoyo-how .yoyo-how-card,
   .yoyo-how .yoyo-how-arrow,
   .yoyo-trust .yoyo-trust-card,
@@ -2645,6 +3142,9 @@ p {
   .yoyo-hero-actions,
   .yoyo-hero-picture,
   .yoyo-hero-image,
+  .yoyo-sp-title,
+  .yoyo-sp-subtext,
+  .yoyo-sp-hero-actions,
   .yoyo-business-bg-img,
   .yoyo-business-img,
   .yoyo-cta-circle,
@@ -2652,6 +3152,17 @@ p {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .yoyo-sp-bg-icon {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  @media (min-width: 768px) {
+    .yoyo-sp-bg-icon {
+      transform: rotate(-18deg) !important;
+    }
   }
 
   .yoyo-btn,
@@ -2662,6 +3173,7 @@ p {
   .yoyo-menu-bar,
   .yoyo-mobile-link,
   .yoyo-logo-img,
+  .yoyo-sp-eats-logo,
   .yoyo-service-card,
   .yoyo-service-img,
   .yoyo-service-icon,
@@ -2679,8 +3191,16 @@ p {
   .yoyo-footer-link,
   .yoyo-footer-contact-value,
   .yoyo-social-circle,
-  .yoyo-footer-legal-link {
+  .yoyo-footer-legal-link,
+  .eats-sheet-backdrop,
+  .eats-sheet-panel,
+  .eats-toast {
     transition: none !important;
+    animation: none !important;
+  }
+
+  .eats-skeleton {
+    animation: none !important;
   }
 
   .yoyo-btn:hover,
@@ -2692,5 +3212,2218 @@ p {
   .yoyo-carousel-btn:active,
   .yoyo-social-circle:active {
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   YoYo Eats — Step 1 Foundation Base Styles
+   Flat solid colors, zero shadows/borders/outlines/uppercase/letter-spacing
+   ========================================================================== */
+
+.eats-app {
+  min-height: 100dvh;
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.eats-logo-img {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+.eats-logo-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.eats-logo-word-yoyo {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 28px;
+  color: var(--color-soft-black);
+}
+
+.eats-logo-word-eats {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--color-orange);
+  display: inline-block;
+  transform: rotate(-6deg);
+}
+
+.eats-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.eats-chip-sand {
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+}
+
+.eats-chip-lime {
+  background-color: var(--color-lime-tint);
+  color: var(--color-deep-green);
+}
+
+.eats-chip-green {
+  background-color: var(--color-deep-green);
+  color: var(--color-off-white);
+}
+
+.eats-chip-muted {
+  background-color: var(--color-sand);
+  color: var(--color-muted);
+}
+
+.eats-card {
+  border-radius: var(--radius-card);
+  padding: 20px;
+}
+
+.eats-card-sand {
+  background-color: var(--color-sand);
+}
+
+.eats-card-lime {
+  background-color: var(--color-lime-tint);
+}
+
+.eats-card-off-white {
+  background-color: var(--color-off-white);
+}
+
+.eats-fixed-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background-color: var(--color-deep-green);
+  color: var(--color-off-white);
+  border-radius: 28px 28px 0 0;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.eats-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background-color: rgba(31, 34, 24, 0.45);
+  animation: eatsFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.eats-sheet-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  border-radius: 28px 28px 0 0;
+  padding: 20px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  animation: eatsSheetUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.eats-sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  margin: 0 auto 16px;
+}
+
+.eats-toast-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 80;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+
+.eats-toast {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-deep-green);
+  color: var(--color-off-white);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: center;
+  animation: eatsToastIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes eatsFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes eatsSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes eatsToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes eatsSkeletonPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.eats-skeleton {
+  display: block;
+  background-color: var(--color-sand);
+  border-radius: 16px;
+  animation: eatsSkeletonPulse 1.6s ease-in-out infinite;
+}
+
+.eats-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-lime-tint);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.eats-placeholder-icon {
+  width: 56px;
+  height: auto;
+  opacity: 0.85;
+}
+
+.eats-price {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--color-soft-black);
+  white-space: nowrap;
+}
+
+.eats-test-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 24px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.eats-test-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eats-test-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eats-test-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.eats-test-dict-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eats-test-dict-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background-color: var(--color-off-white);
+}
+
+.eats-test-dict-key {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--color-deep-green);
+}
+
+.eats-test-dict-val {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 16px;
+  color: var(--color-soft-black);
+}
+
+/* ==========================================================================
+   YoYo Eats — Step 2 Splash & Three Intro Screens
+   ========================================================================== */
+
+.eats-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-off-white);
+  opacity: 1;
+  transition: opacity 300ms ease-out;
+}
+
+.eats-splash.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.eats-splash-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(82vw, 340px);
+  min-height: 180px;
+}
+
+.eats-splash-icon-3d,
+.eats-splash-logo-final {
+  grid-area: 1 / 1;
+  display: block;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.eats-splash-icon-3d {
+  width: 124px;
+  height: auto;
+  animation:
+    eatsIconZoomIn 680ms cubic-bezier(0.16, 1, 0.3, 1) 0ms forwards,
+    eatsIconFadeDownOut 520ms cubic-bezier(0.16, 1, 0.3, 1) 740ms forwards;
+}
+
+.eats-splash-logo-final {
+  width: min(76vw, 290px);
+  height: auto;
+  opacity: 0;
+  animation: eatsLogoFadeDownIn 560ms cubic-bezier(0.16, 1, 0.3, 1) 740ms forwards;
+}
+
+@keyframes eatsIconZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes eatsIconFadeDownOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(42px) scale(0.94);
+  }
+}
+
+@keyframes eatsLogoFadeDownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Intro screens */
+.eats-intro {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 560px;
+  overflow: hidden;
+  background-color: var(--color-off-white);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.eats-intro-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.eats-intro-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eats-intro-layer.is-active {
+  opacity: 1;
+}
+
+.eats-intro-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  filter: saturate(0.7);
+  transform: scale(1);
+  transform-origin: center;
+  will-change: transform;
+}
+
+.eats-intro-img.is-zooming {
+  animation: eatsIntroZoom 14s ease-out forwards;
+}
+
+@keyframes eatsIntroZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* The single allowed gradient in YoYo Eats: soft off-white blend fading image into calm page color */
+.eats-intro-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(246, 244, 236, 0.25) 0%,
+    rgba(246, 244, 236, 0.25) 40%,
+    rgba(246, 244, 236, 0.72) 60%,
+    #F6F4EC 78%,
+    #F6F4EC 100%
+  );
+}
+
+.eats-intro-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 24px 0;
+}
+
+.eats-intro-lang-wrap {
+  flex-shrink: 0;
+}
+
+.eats-intro-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-soft-black);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-intro-skip:hover {
+  background-color: rgba(246, 244, 236, 0.72);
+}
+
+.eats-intro-skip:active {
+  transform: scale(0.97);
+}
+
+.eats-intro-bottom {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 24px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.eats-intro-content {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.eats-intro-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.eats-intro-title,
+.eats-intro-text {
+  margin: 0;
+  color: var(--color-soft-black);
+  will-change: transform, opacity;
+}
+
+.eats-intro-title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+@media (min-width: 640px) {
+  .eats-intro-title {
+    font-size: 40px;
+  }
+}
+
+.eats-intro-text {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 1.5;
+  max-width: 440px;
+}
+
+.eats-intro-copy.is-exiting .eats-intro-title,
+.eats-intro-copy.is-exiting .eats-intro-text {
+  opacity: 0;
+  transform: translateY(-24px);
+  transition:
+    opacity 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eats-intro-copy.is-entering .eats-intro-title {
+  animation: eatsIntroCopyIn 380ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
+}
+
+.eats-intro-copy.is-entering .eats-intro-text {
+  animation: eatsIntroCopyIn 380ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+@keyframes eatsIntroCopyIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eats-intro-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.eats-intro-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 48px;
+  padding: 0 4px;
+  background-color: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}
+
+.eats-intro-dot {
+  display: block;
+  height: 8px;
+  width: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  transition:
+    width 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eats-intro-dot.is-active {
+  width: 28px;
+  background-color: var(--color-deep-green);
+}
+
+.eats-intro-next-btn {
+  width: 100%;
+  height: 56px;
+}
+
+/* ==========================================================================
+   YoYo Eats — Step 4 Customer Home Screen
+   ========================================================================== */
+
+.eats-home {
+  width: 100%;
+  max-width: 960px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .eats-home {
+    padding: 24px 32px 56px;
+    gap: 28px;
+  }
+}
+
+.eats-home-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.eats-home-top-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eats-home-logo {
+  height: 36px;
+  width: auto;
+}
+
+@media (min-width: 768px) {
+  .eats-home-logo {
+    height: 42px;
+  }
+}
+
+.eats-home-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eats-home-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--color-soft-black);
+}
+
+@media (min-width: 768px) {
+  .eats-home-title {
+    font-size: 38px;
+  }
+}
+
+.eats-home-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .eats-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.eats-home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eats-home-skeleton-media {
+  border-radius: 20px;
+}
+
+.eats-home-skeleton-pill {
+  border-radius: var(--radius-pill);
+}
+
+.eats-home-card-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-home-card-btn:hover {
+  background-color: var(--color-sand-hover);
+}
+
+.eats-home-card-btn:active {
+  transform: scale(0.98);
+}
+
+.eats-home-card-btn.is-closed {
+  background-color: #EFECE1;
+}
+
+.eats-home-card-media-wrap,
+.eats-home-card-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: var(--color-lime-tint);
+}
+
+.eats-home-card-media-wrap.is-closed,
+.eats-home-card-media.is-closed {
+  opacity: 0.72;
+}
+
+.eats-home-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eats-home-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eats-home-card-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--color-soft-black);
+}
+
+.eats-home-card-btn.is-closed .eats-home-card-name {
+  color: var(--color-muted);
+}
+
+.eats-home-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.eats-home-card-time {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--color-muted);
+}
+
+.eats-home-empty {
+  padding: 28px 24px;
+}
+
+.eats-home-empty-text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.eats-home-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.eats-home-text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-deep-green);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-home-text-link:hover {
+  background-color: var(--color-lime-tint);
+}
+
+.eats-home-text-link:active {
+  transform: scale(0.98);
+}
+
+.eats-home-orders-link {
+  background-color: var(--color-lime-tint);
+}
+
+.eats-home.has-cart-bar {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ==========================================================================
+   YoYo Eats — Step 5 Restaurant Menu Page, Cart Bar & Cart Screen
+   ========================================================================== */
+
+.eats-page {
+  width: 100%;
+  max-width: 760px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(48px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eats-page.has-cart-bar {
+  padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .eats-page {
+    padding: 24px 32px 64px;
+    gap: 24px;
+  }
+
+  .eats-page.has-cart-bar {
+    padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.eats-page-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eats-icon-back-btn {
+  width: 48px;
+  height: 48px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-icon-back-btn:hover {
+  background-color: var(--color-lime);
+}
+
+.eats-icon-back-btn:active {
+  transform: scale(0.95);
+}
+
+.eats-page-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1.08;
+  letter-spacing: 0;
+  color: var(--color-soft-black);
+}
+
+@media (min-width: 768px) {
+  .eats-page-title {
+    font-size: 40px;
+  }
+}
+
+/* Menu screen */
+.eats-menu-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eats-menu-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background-color: var(--color-lime-tint);
+}
+
+.eats-media-cover {
+  overflow: hidden;
+  background-color: var(--color-lime-tint);
+}
+
+.eats-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eats-menu-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eats-menu-closed-banner {
+  padding: 18px 20px;
+}
+
+.eats-menu-closed-text {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--color-soft-black);
+}
+
+.eats-menu-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.eats-menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eats-menu-category-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-deep-green);
+}
+
+.eats-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.eats-dish-card {
+  width: 100%;
+  border-radius: var(--radius-card);
+  background-color: var(--color-sand);
+  padding: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.eats-dish-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eats-dish-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-soft-black);
+}
+
+.eats-dish-desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.eats-dish-bottom {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.eats-dish-thumb {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--color-lime-tint);
+}
+
+@media (min-width: 480px) {
+  .eats-dish-thumb {
+    width: 100px;
+    height: 100px;
+  }
+}
+
+.eats-dish-add-btn {
+  width: 48px;
+  height: 48px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-orange);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-dish-add-btn:hover {
+  background-color: var(--color-orange-hover);
+}
+
+.eats-dish-add-btn:active {
+  transform: scale(0.94);
+}
+
+.eats-qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-off-white);
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.eats-qty-btn {
+  width: 48px;
+  height: 48px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-qty-btn:hover {
+  background-color: var(--color-lime);
+}
+
+.eats-qty-btn-plus {
+  background-color: var(--color-orange);
+}
+
+.eats-qty-btn-plus:hover {
+  background-color: var(--color-orange-hover);
+}
+
+.eats-qty-btn:active {
+  transform: scale(0.94);
+}
+
+.eats-qty-value {
+  min-width: 24px;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-soft-black);
+}
+
+/* Fixed bottom cart bar */
+.eats-cart-bar-inner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.eats-cart-bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eats-cart-bar-count {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-lime-tint);
+}
+
+.eats-cart-bar-total {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-off-white);
+}
+
+.eats-cart-bar-btn {
+  min-height: 52px;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+/* Cart screen */
+.eats-cart-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.eats-cart-empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 24px;
+}
+
+.eats-cart-restaurant-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-deep-green);
+}
+
+.eats-cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eats-cart-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+.eats-cart-line-top {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eats-promo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.eats-field-label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--color-soft-black);
+}
+
+.eats-promo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 480px) {
+  .eats-promo-row {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.eats-input {
+  width: 100%;
+  flex: 1;
+  min-height: 56px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  padding: 0 20px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  transition: background-color var(--transition-ui);
+}
+
+.eats-input::placeholder {
+  color: var(--color-muted);
+}
+
+.eats-input:focus-visible {
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+}
+
+.eats-promo-apply-btn {
+  flex-shrink: 0;
+}
+
+.eats-promo-feedback {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.eats-promo-feedback.is-ok {
+  color: var(--color-deep-green);
+}
+
+.eats-promo-feedback.is-error {
+  color: var(--color-soft-black);
+}
+
+.eats-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.eats-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.eats-summary-row.is-discount {
+  color: var(--color-deep-green);
+  font-weight: 700;
+}
+
+.eats-summary-row.is-total {
+  padding-top: 12px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--color-soft-black);
+}
+
+.eats-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   YoYo Eats — Step 6 Checkout Screen
+   ========================================================================== */
+
+.eats-header-spacer {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.eats-checkout-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.eats-checkout-lead {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.eats-checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.eats-sr-only-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.eats-checkout-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.eats-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eats-textarea {
+  width: 100%;
+  min-height: 84px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  border-radius: var(--radius-small);
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  padding: 16px 20px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  transition: background-color var(--transition-ui);
+}
+
+.eats-textarea:focus-visible {
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+}
+
+.eats-input:disabled,
+.eats-textarea:disabled {
+  opacity: 0.65;
+}
+
+.eats-field-error {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--color-deep-green);
+}
+
+.eats-payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eats-payment-option {
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-small);
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-payment-option:hover {
+  background-color: var(--color-lime-tint);
+}
+
+.eats-payment-option.is-selected {
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+}
+
+.eats-payment-option:active {
+  transform: scale(0.99);
+}
+
+.eats-payment-option:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.eats-payment-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eats-payment-option.is-selected .eats-payment-dot {
+  background-color: var(--color-deep-green);
+}
+
+.eats-payment-label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.eats-checkout-submitting {
+  width: 100%;
+}
+
+.eats-checkout-btn-skeleton {
+  border-radius: var(--radius-pill);
+}
+
+.eats-confirm-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   YoYo Eats — Step 7 Minimalistic Order Status & My Orders
+   ========================================================================== */
+
+@keyframes eatsStatusPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes eatsStatusPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.eats-status-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eats-status-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 24px;
+}
+
+.eats-status-hero-skeleton {
+  border-radius: var(--radius-pill);
+}
+
+.eats-status-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 12px 0 4px;
+}
+
+.eats-status-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+}
+
+.eats-status-badge.is-active {
+  animation: eatsStatusPop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.eats-status-badge.is-cancelled {
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+  animation: eatsStatusPop 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.eats-status-order-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.eats-status-order-pill strong {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--color-soft-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.eats-status-progress-card {
+  position: relative;
+  padding: 24px 14px;
+}
+
+.eats-status-track {
+  position: absolute;
+  top: 46px;
+  left: calc(12.5% + 14px);
+  right: calc(12.5% + 14px);
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-off-white);
+  overflow: hidden;
+  z-index: 0;
+}
+
+.eats-status-track-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-deep-green);
+  transform-origin: left center;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eats-status-steps {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.eats-status-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.eats-status-step-node {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-off-white);
+  color: var(--color-muted);
+  transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eats-status-step.is-done .eats-status-step-node {
+  background-color: var(--color-deep-green);
+  color: var(--color-off-white);
+}
+
+.eats-status-step.is-current .eats-status-step-node {
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+  animation: eatsStatusPulse 2400ms ease-in-out infinite;
+}
+
+.eats-status-step-label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.eats-status-step.is-done .eats-status-step-label,
+.eats-status-step.is-current .eats-status-step-label {
+  color: var(--color-soft-black);
+}
+
+.eats-status-cancelled-card {
+  padding: 20px;
+}
+
+.eats-status-cancelled-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.eats-status-cancelled-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eats-status-cancelled-label {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--color-soft-black);
+}
+
+.eats-status-momo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.eats-status-momo-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.eats-status-momo-label {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--color-deep-green);
+}
+
+.eats-status-momo-text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--color-soft-black);
+}
+
+.eats-copy-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-copy-btn:hover {
+  background-color: var(--color-lime);
+}
+
+.eats-copy-btn:active {
+  transform: scale(0.96);
+}
+
+.eats-status-restaurant-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-deep-green);
+}
+
+.eats-status-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eats-status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eats-status-action-btn {
+  width: 100%;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.eats-my-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eats-my-order-card {
+  width: 100%;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-card);
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-my-order-card:hover {
+  background-color: var(--color-sand-hover);
+}
+
+.eats-my-order-card:active {
+  transform: scale(0.99);
+}
+
+.eats-my-order-top,
+.eats-my-order-meta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   YoYo Eats — Step 8 Restaurant Owner Sign In & Owner Home
+   ========================================================================== */
+
+.eats-owner-page {
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 10px;
+}
+
+.eats-owner-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eats-owner-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--color-soft-black);
+}
+
+.eats-owner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.eats-owner-field {
+  gap: 6px;
+}
+
+.eats-owner-input {
+  min-height: 48px;
+}
+
+.eats-pin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.eats-pin-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.eats-pin-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-off-white);
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-pin-dot.is-filled {
+  background-color: var(--color-deep-green);
+  transform: scale(1.1);
+}
+
+.eats-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.eats-keypad-btn {
+  min-height: 48px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-small);
+  background-color: var(--color-off-white);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-keypad-btn.is-action {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.eats-keypad-btn:hover:not(:disabled) {
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+}
+
+.eats-keypad-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.eats-keypad-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.eats-owner-submit-btn {
+  min-height: 50px;
+}
+
+.eats-owner-notice {
+  padding: 12px 14px;
+}
+
+.eats-owner-forgot {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.eats-owner-google-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-owner-google-btn:hover:not(:disabled) {
+  background-color: var(--color-lime);
+}
+
+.eats-owner-google-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.eats-owner-signout-btn {
+  min-height: 48px;
+  padding: 0 18px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sand);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-owner-signout-btn:hover:not(:disabled) {
+  background-color: var(--color-lime);
+}
+
+.eats-owner-signout-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.eats-owner-rest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.eats-owner-rest-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-lime-tint);
+  color: var(--color-deep-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.eats-admin-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.eats-admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.eats-admin-toggle-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-orange);
+  color: var(--color-soft-black);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.eats-admin-toggle-btn:hover {
+  background-color: var(--color-orange-hover);
+}
+
+.eats-admin-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.eats-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eats-admin-rest-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.eats-admin-rest-info {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eats-admin-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eats-splash-icon-3d {
+    animation: none !important;
+    opacity: 0 !important;
+    transform: none !important;
+  }
+
+  .eats-splash-logo-final {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .eats-status-badge.is-active,
+  .eats-status-badge.is-cancelled,
+  .eats-status-step.is-current .eats-status-step-node {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .eats-pin-dot,
+  .eats-keypad-btn,
+  .eats-owner-google-btn,
+  .eats-owner-signout-btn,
+  .eats-status-track-fill,
+  .eats-status-step-node,
+  .eats-copy-btn,
+  .eats-my-order-card,
+  .eats-home-card-btn,
+  .eats-home-text-link,
+  .eats-icon-back-btn,
+  .eats-dish-add-btn,
+  .eats-qty-btn,
+  .eats-input,
+  .eats-textarea,
+  .eats-payment-option {
+    transition: none !important;
+  }
+
+  .eats-keypad-btn:active,
+  .eats-owner-signout-btn:active,
+  .eats-copy-btn:active,
+  .eats-my-order-card:active,
+  .eats-home-card-btn:active,
+  .eats-home-text-link:active,
+  .eats-icon-back-btn:active,
+  .eats-dish-add-btn:active,
+  .eats-qty-btn:active,
+  .eats-payment-option:active {
+    transform: none !important;
+  }
+
+  .eats-intro-img.is-zooming {
+    animation: none !important;
+    transform: scale(1) !important;
+  }
+
+  .eats-intro-copy.is-exiting .eats-intro-title,
+  .eats-intro-copy.is-exiting .eats-intro-text,
+  .eats-intro-copy.is-entering .eats-intro-title,
+  .eats-intro-copy.is-entering .eats-intro-text {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    transition: opacity 200ms ease !important;
+  }
+
+  .eats-intro-dot {
+    transition: background-color 180ms ease !important;
   }
 }

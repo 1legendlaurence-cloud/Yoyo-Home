@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { COPY, type CopyKey, type Lang } from '../yoyo';
+import { COPY, type CopyKey, type Lang, navigateTo } from '../yoyo';
 import { LanguageSwitch } from './LanguageSwitch';
 
 interface HeaderProps {
   lang: Lang;
+  currentPath: string;
   onLanguageChange: (nextLang: Lang) => void;
 }
 
-const NAV_ITEMS: ReadonlyArray<{ key: CopyKey; href: string }> = [
-  { key: 'header_nav_services', href: '#services' },
-  { key: 'header_nav_how', href: '#how-it-works' },
-  { key: 'header_nav_business', href: '#business' },
-  { key: 'header_nav_contact', href: '#contact' },
+const NAV_ITEMS: ReadonlyArray<{ key: CopyKey; href: string; route?: string; hash?: string }> = [
+  { key: 'header_nav_services', href: '/services', route: '/services' },
+  { key: 'header_nav_how', href: '/#how-it-works', route: '/', hash: 'how-it-works' },
+  { key: 'header_nav_business', href: '/#business', route: '/', hash: 'business' },
+  { key: 'header_nav_contact', href: '#contact', hash: 'contact' },
 ];
 
-export function Header({ lang, onLanguageChange }: HeaderProps) {
+export function Header({ lang, currentPath, onLanguageChange }: HeaderProps) {
   const dict = COPY[lang];
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -60,13 +61,41 @@ export function Header({ lang, onLanguageChange }: HeaderProps) {
     return () => mediaQuery.removeEventListener('change', handleResize);
   }, []);
 
-  const handleLinkClick = () => {
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    item: (typeof NAV_ITEMS)[number]
+  ) => {
     setMenuOpen(false);
+    if (!item.route) {
+      return;
+    }
+    event.preventDefault();
+    if (item.route === '/services') {
+      navigateTo('/services');
+    } else if (currentPath === '/') {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const target = item.hash ? document.getElementById(item.hash) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+    } else {
+      navigateTo('/', item.hash);
+    }
+  };
+
+  const handleServicesCtaClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setMenuOpen(false);
+    navigateTo('/services');
   };
 
   const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     setMenuOpen(false);
+    if (currentPath !== '/') {
+      navigateTo('/');
+      return;
+    }
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
@@ -74,38 +103,41 @@ export function Header({ lang, onLanguageChange }: HeaderProps) {
   return (
     <header className="yoyo-header">
       <div className="yoyo-container yoyo-header-inner">
-        <a href="#top" className="yoyo-brand" onClick={handleBrandClick}>
+        <a href="/" className="yoyo-brand" onClick={handleBrandClick} aria-label="YoYo">
           <img
-            src="/yoyo-logo.webp"
+            src="/yoyo-logo-new.png"
             alt="YoYo"
-            width={37}
-            height={44}
-            className="yoyo-logo-img"
+            width={1447}
+            height={569}
+            className="yoyo-logo-img yoyo-logo-full"
           />
-          <span className="yoyo-wordmark">YoYo</span>
         </a>
 
         <nav className="yoyo-desktop-nav" aria-label={dict.header_nav_services}>
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.key}
-              href={item.href}
-              className="yoyo-nav-link"
-              data-i18n={item.key}
-              onClick={handleLinkClick}
-            >
-              {dict[item.key]}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = item.route === '/services' && currentPath === '/services';
+            return (
+              <a
+                key={item.key}
+                href={item.href}
+                className={`yoyo-nav-link ${isActive ? 'is-active' : ''}`}
+                aria-current={isActive ? 'page' : undefined}
+                data-i18n={item.key}
+                onClick={(event) => handleNavClick(event, item)}
+              >
+                {dict[item.key]}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="yoyo-desktop-actions">
           <LanguageSwitch lang={lang} onChange={onLanguageChange} />
           <a
-            href="#services"
+            href="/services"
             className="yoyo-btn yoyo-btn-primary yoyo-header-cta"
             data-i18n="header_button"
-            onClick={handleLinkClick}
+            onClick={handleServicesCtaClick}
           >
             {dict.header_button}
           </a>
@@ -163,24 +195,28 @@ export function Header({ lang, onLanguageChange }: HeaderProps) {
           aria-label={dict.access_menu_close}
         >
           <nav className="yoyo-mobile-nav">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.key}
-                href={item.href}
-                className="yoyo-mobile-link"
-                data-i18n={item.key}
-                onClick={handleLinkClick}
-              >
-                {dict[item.key]}
-              </a>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const isActive = item.route === '/services' && currentPath === '/services';
+              return (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  className={`yoyo-mobile-link ${isActive ? 'is-active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  data-i18n={item.key}
+                  onClick={(event) => handleNavClick(event, item)}
+                >
+                  {dict[item.key]}
+                </a>
+              );
+            })}
           </nav>
 
           <a
-            href="#services"
+            href="/services"
             className="yoyo-btn yoyo-btn-primary w-full"
             data-i18n="header_button"
-            onClick={handleLinkClick}
+            onClick={handleServicesCtaClick}
           >
             {dict.header_button}
           </a>
