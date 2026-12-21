@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
+import { Store } from 'lucide-react';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY, formatEatsCopy } from '../dictionary';
@@ -9,6 +10,25 @@ import { EatsCard, EatsChip, EatsImagePlaceholder, EatsSkeleton } from './BaseUi
 import { EatsLogo } from './EatsLogo';
 
 const MY_ORDERS_KEY = 'yoyo_eats_my_orders';
+const OWNER_PROMPT_KEY = 'yoyo_eats_owner_prompt';
+const REMIND_DELAY_MS = 24 * 60 * 60 * 1000;
+const PROMPT_SHOW_DELAY_MS = 5000;
+
+function shouldShowOwnerPrompt(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(OWNER_PROMPT_KEY);
+    if (!raw) return true;
+    if (raw === 'dismissed') return false;
+    const remindAfter = Number(raw);
+    if (Number.isFinite(remindAfter) && Date.now() < remindAfter) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function hasSavedOrdersOnPhone(): boolean {
   if (typeof window === 'undefined') return false;
@@ -67,10 +87,54 @@ export function EatsHome({
   onOpenOwnerSignIn,
 }: EatsHomeProps) {
   const dict = EATS_COPY[lang];
+  const isFr = lang === 'fr';
   const [restaurants, setRestaurants] = useState<RestaurantDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [showMyOrders] = useState(() => hasSavedOrdersOnPhone());
+  const [ownerPromptVisible, setOwnerPromptVisible] = useState(false);
+
+  const promptCopy = isFr
+    ? {
+        ownerBtnLabel: 'Connexion propriétaire',
+        title: 'Vous avez un restaurant ?',
+        body: 'Touchez l’icône boutique en haut à droite pour gérer votre espace.',
+        remindLater: 'Me rappeler plus tard',
+        notInterested: 'Pas intéressé',
+      }
+    : {
+        ownerBtnLabel: 'Owner sign in',
+        title: 'Own a restaurant?',
+        body: 'Tap the store icon at the top right anytime to manage it.',
+        remindLater: 'Remind me later',
+        notInterested: 'Not interested',
+      };
+
+  useEffect(() => {
+    if (!shouldShowOwnerPrompt()) return;
+    const timer = window.setTimeout(() => {
+      setOwnerPromptVisible(true);
+    }, PROMPT_SHOW_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleRemindLater = () => {
+    try {
+      window.localStorage.setItem(OWNER_PROMPT_KEY, String(Date.now() + REMIND_DELAY_MS));
+    } catch {
+      // Ignore storage errors
+    }
+    setOwnerPromptVisible(false);
+  };
+
+  const handleNotInterested = () => {
+    try {
+      window.localStorage.setItem(OWNER_PROMPT_KEY, 'dismissed');
+    } catch {
+      // Ignore storage errors
+    }
+    setOwnerPromptVisible(false);
+  };
 
   useEffect(() => {
     let active = true;
@@ -128,7 +192,18 @@ export function EatsHome({
         <header className="eats-home-header">
           <div className="eats-home-top-row">
             <EatsLogo className="eats-home-logo" />
-            <LanguageSwitch lang={lang} onChange={onLanguageChange} />
+            <div className="eats-home-top-actions">
+              <LanguageSwitch lang={lang} onChange={onLanguageChange} />
+              <button
+                type="button"
+                className="eats-home-owner-icon-btn"
+                onClick={onOpenOwnerSignIn}
+                aria-label={promptCopy.ownerBtnLabel}
+                title={promptCopy.ownerBtnLabel}
+              >
+                <Store size={19} strokeWidth={2.2} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           {showMyOrders && (
@@ -207,17 +282,51 @@ export function EatsHome({
             </div>
           )}
         </main>
-
-        <footer className="eats-home-footer">
-          <button
-            type="button"
-            className="eats-home-text-link"
-            onClick={onOpenOwnerSignIn}
-          >
-            {dict.home_owner_link}
-          </button>
-        </footer>
       </div>
+
+      {ownerPromptVisible && (
+        <div
+          className={`eats-owner-prompt ${hasCartBar ? 'has-cart-bar' : ''}`}
+          role="dialog"
+          aria-live="polite"
+          aria-label={promptCopy.title}
+        >
+          <div className="eats-owner-prompt-head">
+            <button
+              type="button"
+              className="eats-owner-prompt-icon"
+              onClick={() => {
+                setOwnerPromptVisible(false);
+                onOpenOwnerSignIn?.();
+              }}
+              aria-label={promptCopy.ownerBtnLabel}
+            >
+              <Store size={18} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+            <div className="eats-owner-prompt-copy">
+              <p className="eats-owner-prompt-title">{promptCopy.title}</p>
+              <p className="eats-owner-prompt-body">{promptCopy.body}</p>
+            </div>
+          </div>
+
+          <div className="eats-owner-prompt-actions">
+            <button
+              type="button"
+              className="eats-owner-prompt-btn is-primary"
+              onClick={handleRemindLater}
+            >
+              {promptCopy.remindLater}
+            </button>
+            <button
+              type="button"
+              className="eats-owner-prompt-btn is-quiet"
+              onClick={handleNotInterested}
+            >
+              {promptCopy.notInterested}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

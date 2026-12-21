@@ -1,4 +1,4 @@
-import { deleteDoc, doc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
 export const SAMPLE_INDUSTRY_ID = 'food-and-beverage';
@@ -62,42 +62,50 @@ const SAMPLE_ITEMS = [
 
 /**
  * Explicitly seeds 10 sample documents (1 industry, 1 Sample Restaurant,
- * 2 categories, 6 sample dishes). Requires signed-in verified admin.
+ * 2 categories, 6 sample dishes). Writes in dependency order so Firestore
+ * exists() security rules pass on a fresh database.
  */
 export async function seedSampleRestaurant(): Promise<void> {
   try {
-    const batch = writeBatch(db);
+    const industryRef = doc(db, 'industries', SAMPLE_INDUSTRY_ID);
+    const industrySnap = await getDoc(industryRef);
+    if (!industrySnap.exists()) {
+      await setDoc(industryRef, {
+        name: 'Food and Beverage',
+        vendorLabel: 'Restaurant',
+        productLabel: 'Dish',
+        isActive: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
 
-    batch.set(doc(db, 'industries', SAMPLE_INDUSTRY_ID), {
-      name: 'Food and Beverage',
-      vendorLabel: 'Restaurant',
-      productLabel: 'Dish',
-      isActive: true,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    const restaurantRef = doc(db, 'restaurants', SAMPLE_RESTAURANT_ID);
+    const restaurantSnap = await getDoc(restaurantRef);
+    if (!restaurantSnap.exists()) {
+      await setDoc(restaurantRef, {
+        name: 'Sample Restaurant',
+        slug: 'sample-restaurant',
+        phone: '237600000000',
+        whatsapp: '237600000000',
+        mtnMomoNumber: '',
+        orangeMoneyNumber: '',
+        logoUrl: '',
+        coverPhotoUrl: '',
+        estimatedDeliveryMinutes: 35,
+        deliveryFee: 0,
+        isOpen: true,
+        isActive: true,
+        industryId: SAMPLE_INDUSTRY_ID,
+        isSample: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
 
-    batch.set(doc(db, 'restaurants', SAMPLE_RESTAURANT_ID), {
-      name: 'Sample Restaurant',
-      slug: 'sample-restaurant',
-      phone: '237600000000',
-      whatsapp: '237600000000',
-      mtnMomoNumber: '',
-      orangeMoneyNumber: '',
-      logoUrl: '',
-      coverPhotoUrl: '',
-      estimatedDeliveryMinutes: 35,
-      deliveryFee: 0,
-      isOpen: true,
-      isActive: true,
-      industryId: SAMPLE_INDUSTRY_ID,
-      isSample: true,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-
+    const catBatch = writeBatch(db);
     for (const cat of SAMPLE_CATEGORIES) {
-      batch.set(
+      catBatch.set(
         doc(db, 'restaurants', SAMPLE_RESTAURANT_ID, 'categories', cat.id),
         {
           restaurantId: SAMPLE_RESTAURANT_ID,
@@ -109,9 +117,11 @@ export async function seedSampleRestaurant(): Promise<void> {
         }
       );
     }
+    await catBatch.commit();
 
+    const itemBatch = writeBatch(db);
     for (const item of SAMPLE_ITEMS) {
-      batch.set(
+      itemBatch.set(
         doc(db, 'restaurants', SAMPLE_RESTAURANT_ID, 'items', item.id),
         {
           restaurantId: SAMPLE_RESTAURANT_ID,
@@ -128,8 +138,7 @@ export async function seedSampleRestaurant(): Promise<void> {
         }
       );
     }
-
-    await batch.commit();
+    await itemBatch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `restaurants/${SAMPLE_RESTAURANT_ID}`);
   }

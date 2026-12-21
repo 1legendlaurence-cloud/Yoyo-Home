@@ -57,12 +57,25 @@ interface EatsBottomPanelProps {
   open: boolean;
   title?: string;
   onClose: () => void;
+  backdropClassName?: string;
+  panelClassName?: string;
+  titleClassName?: string;
+  disableEscapeClose?: boolean;
   children: ReactNode;
 }
 
-export function EatsBottomPanel({ open, title, onClose, children }: EatsBottomPanelProps) {
+export function EatsBottomPanel({
+  open,
+  title,
+  onClose,
+  backdropClassName = '',
+  panelClassName = '',
+  titleClassName = '',
+  disableEscapeClose = false,
+  children,
+}: EatsBottomPanelProps) {
   useEffect(() => {
-    if (!open) return;
+    if (!open || disableEscapeClose) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -70,13 +83,13 @@ export function EatsBottomPanel({ open, title, onClose, children }: EatsBottomPa
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, disableEscapeClose]);
 
   if (!open) return null;
 
   return (
     <div
-      className="eats-sheet-backdrop"
+      className={`eats-sheet-backdrop ${backdropClassName}`.trim()}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -84,10 +97,15 @@ export function EatsBottomPanel({ open, title, onClose, children }: EatsBottomPa
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="eats-sheet-panel">
+      <div className={`eats-sheet-panel ${panelClassName}`.trim()}>
         <div className="eats-sheet-handle" aria-hidden="true" />
         {title && (
-          <p className="font-[var(--font-heading)] font-extrabold text-[22px] text-[var(--color-soft-black)] mb-4">
+          <p
+            className={
+              titleClassName ||
+              'font-[var(--font-heading)] font-extrabold text-[22px] text-[var(--color-soft-black)] mb-4'
+            }
+          >
             {title}
           </p>
         )}

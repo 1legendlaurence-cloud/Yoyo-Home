@@ -28,6 +28,7 @@ import { EatsButton, EatsCard, EatsChip, EatsSkeleton } from './BaseUi';
 interface EatsAdminRestaurantsProps {
   lang: Lang;
   user: User;
+  onOpenDashboard?: (restaurant: RestaurantDoc) => void;
   onNotify?: (msg: string) => void;
 }
 
@@ -41,7 +42,7 @@ function toSlug(raw: string): string {
     .slice(0, 60);
 }
 
-export function EatsAdminRestaurants({ lang, user }: EatsAdminRestaurantsProps) {
+export function EatsAdminRestaurants({ lang, user, onOpenDashboard }: EatsAdminRestaurantsProps) {
   const dict = EATS_COPY[lang];
   const isFr = lang === 'fr';
 
@@ -682,6 +683,15 @@ export function EatsAdminRestaurants({ lang, user }: EatsAdminRestaurantsProps) 
                 </EatsChip>
               </div>
               <div className="eats-admin-card-actions">
+                {onOpenDashboard && (
+                  <button
+                    type="button"
+                    className="eats-admin-open-btn"
+                    onClick={() => onOpenDashboard(rest)}
+                  >
+                    {isFr ? 'Tableau de bord' : 'Open dashboard'}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="eats-copy-btn"

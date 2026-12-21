@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { signOut, type User } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, limit, query, where } from 'firebase/firestore';
-import { LogOut, Store } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY } from '../dictionary';
 import { auth, db } from '../firebase';
 import type { RestaurantDoc } from '../types';
-import { EatsButton, EatsCard, EatsChip, EatsSkeleton } from './BaseUi';
+import { EatsButton, EatsCard, EatsSkeleton } from './BaseUi';
 import { EatsAdminRestaurants } from './EatsAdminRestaurants';
+import { EatsDashboard } from './EatsDashboard';
 
 const ADMIN_EMAIL = '1legendlaurence@gmail.com';
 
@@ -31,6 +32,7 @@ export function EatsOwnerHome({
   const isFr = lang === 'fr';
   const isAdminUser = Boolean(user.emailVerified && user.email === ADMIN_EMAIL);
   const [restaurant, setRestaurant] = useState<RestaurantDoc | null>(null);
+  const [adminDashboardRest, setAdminDashboardRest] = useState<RestaurantDoc | null>(null);
   const [loading, setLoading] = useState(!isAdminUser);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -41,8 +43,6 @@ export function EatsOwnerHome({
         unlinkedTitle: 'Compte non encore relié',
         unlinkedBody:
           'Votre compte est connecté, mais aucun restaurant n’y est encore associé. Contactez l’équipe YoYo.',
-        readyNote:
-          'Connexion réussie. Les onglets Commandes, Menu et Offres arrivent aux étapes suivantes.',
       }
     : {
         title: 'Restaurant space',
@@ -50,8 +50,6 @@ export function EatsOwnerHome({
         unlinkedTitle: 'Account not linked yet',
         unlinkedBody:
           'You are signed in, but no restaurant is linked to this account yet. Please contact the YoYo team.',
-        readyNote:
-          'Signed in. The Orders, Menu, and Offers dashboard tabs come in the next steps.',
       };
 
   useEffect(() => {
@@ -94,7 +92,7 @@ export function EatsOwnerHome({
     return () => {
       active = false;
     };
-  }, [user.uid]);
+  }, [isAdminUser, user.uid]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -105,6 +103,29 @@ export function EatsOwnerHome({
       setSigningOut(false);
     }
   };
+
+  if (isAdminUser && adminDashboardRest) {
+    return (
+      <EatsDashboard
+        lang={lang}
+        restaurant={adminDashboardRest}
+        onLanguageChange={onLanguageChange}
+        onBack={() => setAdminDashboardRest(null)}
+        onSignedOut={onSignedOut}
+      />
+    );
+  }
+
+  if (!isAdminUser && !loading && restaurant) {
+    return (
+      <EatsDashboard
+        lang={lang}
+        restaurant={restaurant}
+        onLanguageChange={onLanguageChange}
+        onSignedOut={onSignedOut}
+      />
+    );
+  }
 
   return (
     <div className="eats-app">
@@ -126,38 +147,24 @@ export function EatsOwnerHome({
           <h1 className="eats-page-title">{copy.title}</h1>
 
           {isAdminUser ? (
-            <EatsAdminRestaurants lang={lang} user={user} />
+            <EatsAdminRestaurants
+              lang={lang}
+              user={user}
+              onOpenDashboard={(rest) => {
+                setAdminDashboardRest(rest);
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+            />
+          ) : loading ? (
+            <EatsCard variant="sand" className="eats-checkout-card" aria-busy="true">
+              <EatsSkeleton height="24px" width="60%" />
+              <EatsSkeleton height="18px" width="90%" />
+            </EatsCard>
           ) : (
-            <>
-              {loading && (
-                <EatsCard variant="sand" className="eats-checkout-card" aria-busy="true">
-                  <EatsSkeleton height="24px" width="60%" />
-                  <EatsSkeleton height="18px" width="90%" />
-                </EatsCard>
-              )}
-
-              {!loading && restaurant && (
-                <EatsCard variant="sand" className="eats-checkout-card">
-                  <div className="eats-owner-rest-row">
-                    <span className="eats-owner-rest-icon" aria-hidden="true">
-                      <Store size={22} strokeWidth={2.4} />
-                    </span>
-                    <span className="eats-dish-name">{restaurant.name}</span>
-                    <EatsChip variant={restaurant.isOpen ? 'lime' : 'muted'}>
-                      {restaurant.isOpen ? dict.home_open : dict.home_closed}
-                    </EatsChip>
-                  </div>
-                  <p className="eats-home-empty-text">{copy.readyNote}</p>
-                </EatsCard>
-              )}
-
-              {!loading && !restaurant && (
-                <EatsCard variant="sand" className="eats-checkout-card">
-                  <p className="eats-dish-name">{copy.unlinkedTitle}</p>
-                  <p className="eats-home-empty-text">{copy.unlinkedBody}</p>
-                </EatsCard>
-              )}
-            </>
+            <EatsCard variant="sand" className="eats-checkout-card">
+              <p className="eats-dish-name">{copy.unlinkedTitle}</p>
+              <p className="eats-home-empty-text">{copy.unlinkedBody}</p>
+            </EatsCard>
           )}
 
           <EatsButton variant="secondary" fullWidth onClick={onBackHome}>

@@ -1,16 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import {
   GoogleAuthProvider,
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth';
-import { ArrowLeft, Delete } from 'lucide-react';
-import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { ArrowLeft, Phone } from 'lucide-react';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY } from '../dictionary';
 import { auth } from '../firebase';
-import { normalizeCameroonPhone } from '../format';
-import { EatsButton, EatsCard, EatsSkeleton } from './BaseUi';
+import { isValidCameroonPhone, normalizeCameroonPhone } from '../format';
 
 interface EatsOwnerSignInProps {
   lang: Lang;
@@ -20,7 +18,29 @@ interface EatsOwnerSignInProps {
 }
 
 const PIN_LENGTH = 4;
-const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back'] as const;
+
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
+}
 
 export function EatsOwnerSignIn({
   lang,
@@ -31,53 +51,46 @@ export function EatsOwnerSignIn({
   const dict = EATS_COPY[lang];
   const isFr = lang === 'fr';
   const [phone, setPhone] = useState('');
-  const [pin, setPin] = useState('');
-  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [digits, setDigits] = useState<string[]>(['', '', '', '']);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [lockedSeconds, setLockedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
   const inFlightRef = useRef(false);
 
   const copy = isFr
     ? {
         title: 'Connexion restaurant',
-        subtitle: 'Entrez votre numéro et votre code PIN à 4 chiffres.',
-        pinLabel: 'Code PIN à 4 chiffres',
+        subtitle: 'Entrez votre numéro et votre code PIN.',
+        phoneLabel: 'Numéro de téléphone',
+        pinLabel: 'Code PIN',
         signIn: 'Se connecter',
-        clear: 'Effacer',
-        backspace: 'Supprimer un chiffre',
+        or: 'ou',
+        googleBtn: 'Continuer avec Google',
+        forgotPin: 'Code PIN oublié ? Contactez l’équipe YoYo.',
         wrongPin: 'Numéro ou code PIN incorrect.',
         attemptsLeft: (n: number) =>
           n === 1 ? '1 essai restant.' : `${n} essais restants.`,
-        lockedMsg: (min: number) =>
-          `Trop d'essais. Réessayez dans ${min} min.`,
+        lockedMsg: (min: number) => `Trop d’essais. Réessayez dans ${min} min.`,
         secretMissing:
           'La connexion par code PIN n’est pas encore configurée. Contactez l’équipe YoYo.',
-        forgotPin:
-          'Code PIN oublié ? Contactez l’équipe YoYo pour le réinitialiser.',
-        orDivider: 'Ou',
-        googleBtn: 'Continuer avec Google',
         back: 'Retour',
       }
     : {
         title: 'Owner sign in',
-        subtitle: 'Enter your phone number and your 4-digit PIN.',
-        pinLabel: '4-digit PIN',
+        subtitle: 'Enter your phone number and PIN.',
+        phoneLabel: 'Phone number',
+        pinLabel: 'PIN',
         signIn: 'Sign in',
-        clear: 'Clear',
-        backspace: 'Delete digit',
+        or: 'or',
+        googleBtn: 'Continue with Google',
+        forgotPin: 'Forgot your PIN? Contact the YoYo team.',
         wrongPin: 'Wrong phone number or PIN.',
-        attemptsLeft: (n: number) =>
-          n === 1 ? '1 try left.' : `${n} tries left.`,
-        lockedMsg: (min: number) =>
-          `Too many tries. Please wait ${min} min.`,
+        attemptsLeft: (n: number) => (n === 1 ? '1 try left.' : `${n} tries left.`),
+        lockedMsg: (min: number) => `Too many tries. Wait ${min} min.`,
         secretMissing:
           'PIN sign-in is not configured yet. Please contact the YoYo team.',
-        forgotPin:
-          'Forgot your PIN? Contact the YoYo team to reset it.',
-        orDivider: 'Or',
-        googleBtn: 'Continue with Google',
         back: 'Back',
       };
 
@@ -89,39 +102,66 @@ export function EatsOwnerSignIn({
     return () => window.clearInterval(timer);
   }, [lockedSeconds]);
 
+  const pinValue = digits.join('');
+  const phoneReady = isValidCameroonPhone(phone);
+  const formReady = phoneReady && pinValue.length === PIN_LENGTH;
   const busy = submitting || googleLoading;
   const isLocked = lockedSeconds > 0;
   const remainingMinutes = Math.max(1, Math.ceil(lockedSeconds / 60));
 
-  const handleDigitPress = (key: (typeof KEYPAD_KEYS)[number]) => {
-    if (busy || isLocked) return;
-    setErrorMsg(null);
-    if (key === 'clear') {
-      setPin('');
-      return;
+  const setPinAt = (index: number, raw: string) => {
+    const clean = raw.replace(/\D/g, '').slice(-1);
+    setDigits((prev) => {
+      const next = [...prev];
+      next[index] = clean;
+      return next;
+    });
+    if (errorMsg) setErrorMsg(null);
+    if (clean && index < PIN_LENGTH - 1) {
+      pinRefs.current[index + 1]?.focus();
     }
-    if (key === 'back') {
-      setPin((prev) => prev.slice(0, -1));
-      return;
+  };
+
+  const handlePinKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Backspace') {
+      if (!digits[index] && index > 0) {
+        event.preventDefault();
+        setDigits((prev) => {
+          const next = [...prev];
+          next[index - 1] = '';
+          return next;
+        });
+        pinRefs.current[index - 1]?.focus();
+      }
+    } else if (event.key === 'ArrowLeft' && index > 0) {
+      pinRefs.current[index - 1]?.focus();
+    } else if (event.key === 'ArrowRight' && index < PIN_LENGTH - 1) {
+      pinRefs.current[index + 1]?.focus();
+    } else if (event.key === 'Enter' && formReady && !busy && !isLocked) {
+      void handlePinSignIn();
     }
-    setPin((prev) => (prev.length < PIN_LENGTH ? prev + key : prev));
+  };
+
+  const handlePinPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, PIN_LENGTH);
+    if (!pasted) return;
+    event.preventDefault();
+    const next = ['', '', '', ''];
+    for (let i = 0; i < pasted.length; i += 1) {
+      next[i] = pasted[i];
+    }
+    setDigits(next);
+    if (errorMsg) setErrorMsg(null);
+    const focusIndex = Math.min(PIN_LENGTH - 1, pasted.length);
+    pinRefs.current[focusIndex]?.focus();
   };
 
   const handlePinSignIn = async () => {
-    if (inFlightRef.current || busy || isLocked) return;
-    setErrorMsg(null);
-    setPhoneError(null);
-
+    if (inFlightRef.current || busy || isLocked || !formReady) return;
     const normalized = normalizeCameroonPhone(phone);
-    if (!normalized) {
-      setPhoneError(dict.checkout_phone_error);
-      return;
-    }
-    if (pin.length !== PIN_LENGTH) {
-      setErrorMsg(copy.pinLabel);
-      return;
-    }
+    if (!normalized) return;
 
+    setErrorMsg(null);
     inFlightRef.current = true;
     setSubmitting(true);
 
@@ -129,7 +169,7 @@ export function EatsOwnerSignIn({
       const resp = await fetch('/api/owner-auth/pin-signin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: normalized, pin }),
+        body: JSON.stringify({ phone: normalized, pin: pinValue }),
       });
 
       const payload = (await resp.json().catch(() => ({}))) as {
@@ -142,7 +182,7 @@ export function EatsOwnerSignIn({
 
       if (resp.status === 429 && payload.error === 'locked') {
         setLockedSeconds(payload.remainingSeconds || 900);
-        setPin('');
+        setDigits(['', '', '', '']);
         return;
       }
 
@@ -152,7 +192,8 @@ export function EatsOwnerSignIn({
       }
 
       if (!resp.ok || !payload.email || !payload.derivedPassword) {
-        setPin('');
+        setDigits(['', '', '', '']);
+        pinRefs.current[0]?.focus();
         const extra =
           typeof payload.remainingAttempts === 'number'
             ? ` ${copy.attemptsLeft(payload.remainingAttempts)}`
@@ -162,7 +203,7 @@ export function EatsOwnerSignIn({
       }
 
       await signInWithEmailAndPassword(auth, payload.email, payload.derivedPassword);
-      setPin('');
+      setDigits(['', '', '', '']);
       onSignedIn();
     } catch {
       setErrorMsg(dict.error_generic);
@@ -191,146 +232,142 @@ export function EatsOwnerSignIn({
   };
 
   return (
-    <div className="eats-app">
-      <div className="eats-page eats-owner-page">
-        <header className="eats-page-header">
+    <div className="osi-page">
+      <div className="osi-column">
+        <header className="osi-header">
           <button
             type="button"
-            className="eats-icon-back-btn"
+            className="osi-ghost-back"
             onClick={onBackHome}
             disabled={busy}
             aria-label={copy.back}
           >
-            <ArrowLeft size={22} strokeWidth={2.5} aria-hidden="true" />
+            <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
           </button>
-          <LanguageSwitch lang={lang} onChange={onLanguageChange} />
+
+          <img
+            src="/yoyo-eats-logo-new.png"
+            alt="YoYo Eats"
+            className="osi-logo"
+          />
+
+          <div className="osi-lang" role="group" aria-label="Language">
+            <button
+              type="button"
+              className={`osi-lang-btn ${lang === 'en' ? 'is-active' : ''}`}
+              aria-pressed={lang === 'en'}
+              onClick={() => onLanguageChange('en')}
+            >
+              EN
+            </button>
+            <span className="osi-lang-sep" aria-hidden="true">/</span>
+            <button
+              type="button"
+              className={`osi-lang-btn ${lang === 'fr' ? 'is-active' : ''}`}
+              aria-pressed={lang === 'fr'}
+              onClick={() => onLanguageChange('fr')}
+            >
+              FR
+            </button>
+          </div>
         </header>
 
-        <main className="eats-owner-main">
-          <h1 className="eats-owner-title">{copy.title}</h1>
+        <main className="osi-main">
+          <h1 className="osi-title">{copy.title}</h1>
+          <p className="osi-subtitle">{copy.subtitle}</p>
 
-          <EatsCard variant="sand" className="eats-owner-card">
-            <div className="eats-field eats-owner-field">
-              <label htmlFor="eats-owner-phone" className="eats-field-label">
-                {dict.checkout_phone}
+          <form
+            className="osi-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handlePinSignIn();
+            }}
+            noValidate
+          >
+            <div className="osi-field">
+              <label htmlFor="osi-phone" className="osi-label">
+                {copy.phoneLabel}
               </label>
-              <input
-                id="eats-owner-phone"
-                type="tel"
-                inputMode="tel"
-                value={phone}
-                disabled={busy || isLocked}
-                placeholder="6XX XXX XXX"
-                autoComplete="tel"
-                className="eats-input eats-owner-input"
-                onChange={(event) => {
-                  setPhone(event.target.value);
-                  if (phoneError) setPhoneError(null);
-                  if (errorMsg) setErrorMsg(null);
-                }}
-              />
-              {phoneError && (
-                <p className="eats-field-error" role="alert">
-                  {phoneError}
-                </p>
-              )}
+              <div className="osi-phone-wrap">
+                <Phone size={18} strokeWidth={1.8} className="osi-phone-icon" aria-hidden="true" />
+                <input
+                  id="osi-phone"
+                  type="tel"
+                  inputMode="tel"
+                  value={phone}
+                  disabled={busy || isLocked}
+                  placeholder="6XX XXX XXX"
+                  autoComplete="tel"
+                  className="osi-input osi-phone-input"
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    if (errorMsg) setErrorMsg(null);
+                  }}
+                />
+              </div>
             </div>
 
-            <div className="eats-pin-row">
-              <p className="eats-field-label">{copy.pinLabel}</p>
-              <div className="eats-pin-dots" aria-live="polite">
-                {[0, 1, 2, 3].map((slot) => (
-                  <span
-                    key={slot}
-                    className={`eats-pin-dot ${slot < pin.length ? 'is-filled' : ''}`}
-                    aria-hidden="true"
+            <div className="osi-field osi-pin-field">
+              <label htmlFor="osi-pin-0" className="osi-label">
+                {copy.pinLabel}
+              </label>
+              <div className="osi-pin-grid">
+                {[0, 1, 2, 3].map((idx) => (
+                  <input
+                    key={idx}
+                    id={`osi-pin-${idx}`}
+                    ref={(el) => {
+                      pinRefs.current[idx] = el;
+                    }}
+                    type="password"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={1}
+                    autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                    aria-label={`${copy.pinLabel} ${idx + 1}`}
+                    value={digits[idx]}
+                    disabled={busy || isLocked}
+                    className="osi-input osi-pin-box"
+                    onChange={(event) => setPinAt(idx, event.target.value)}
+                    onKeyDown={(event) => handlePinKeyDown(idx, event)}
+                    onPaste={handlePinPaste}
                   />
                 ))}
               </div>
             </div>
 
-            <div className="eats-keypad" role="group" aria-label={copy.pinLabel}>
-              {KEYPAD_KEYS.map((key) => {
-                if (key === 'clear') {
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className="eats-keypad-btn is-action"
-                      disabled={busy || isLocked || pin.length === 0}
-                      onClick={() => handleDigitPress(key)}
-                    >
-                      {copy.clear}
-                    </button>
-                  );
-                }
-                if (key === 'back') {
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className="eats-keypad-btn is-action"
-                      disabled={busy || isLocked || pin.length === 0}
-                      aria-label={copy.backspace}
-                      onClick={() => handleDigitPress(key)}
-                    >
-                      <Delete size={22} strokeWidth={2.4} aria-hidden="true" />
-                    </button>
-                  );
-                }
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    className="eats-keypad-btn"
-                    disabled={busy || isLocked || pin.length >= PIN_LENGTH}
-                    onClick={() => handleDigitPress(key)}
-                  >
-                    {key}
-                  </button>
-                );
-              })}
-            </div>
-
-            {isLocked && (
-              <EatsCard variant="lime" className="eats-owner-notice">
-                <p className="eats-menu-closed-text" role="alert">
-                  {copy.lockedMsg(remainingMinutes)}
-                </p>
-              </EatsCard>
-            )}
-
-            {!isLocked && errorMsg && (
-              <p className="eats-field-error" role="alert">
-                {errorMsg}
+            {(isLocked || errorMsg) && (
+              <p className="osi-error" role="alert">
+                {isLocked ? copy.lockedMsg(remainingMinutes) : errorMsg}
               </p>
             )}
 
-            {submitting ? (
-              <EatsSkeleton height="50px" width="100%" className="eats-checkout-btn-skeleton" />
-            ) : (
-              <EatsButton
-                variant="primary"
-                fullWidth
-                className="eats-owner-submit-btn"
-                disabled={busy || isLocked || pin.length !== PIN_LENGTH}
-                onClick={() => void handlePinSignIn()}
-              >
-                {copy.signIn}
-              </EatsButton>
-            )}
+            <button
+              type="submit"
+              className={`osi-submit ${formReady && !busy && !isLocked ? 'is-ready' : ''}`}
+              disabled={!formReady || busy || isLocked}
+            >
+              {submitting ? '...' : copy.signIn}
+            </button>
+          </form>
 
-            <p className="eats-owner-forgot">{copy.forgotPin}</p>
-          </EatsCard>
+          <div className="osi-divider" aria-hidden="true">
+            <span className="osi-divider-line" />
+            <span className="osi-divider-text">{copy.or}</span>
+            <span className="osi-divider-line" />
+          </div>
 
           <button
             type="button"
-            className="eats-owner-google-btn"
+            className="osi-google-btn"
             disabled={busy}
             onClick={() => void handleGoogleSignIn()}
           >
-            {copy.googleBtn}
+            <GoogleMark />
+            <span>{googleLoading ? '...' : copy.googleBtn}</span>
           </button>
+
+          <p className="osi-forgot">{copy.forgotPin}</p>
         </main>
       </div>
     </div>

@@ -287,7 +287,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time && (
           isAdmin() ||
           incoming().diff(existing()).affectedKeys().hasOnly([
-            'phone', 'whatsapp', 'mtnMomoNumber', 'orangeMoneyNumber',
+            'name', 'phone', 'whatsapp', 'mtnMomoNumber', 'orangeMoneyNumber',
             'estimatedDeliveryMinutes', 'deliveryFee', 'isOpen', 'updatedAt'
           ])
         );
