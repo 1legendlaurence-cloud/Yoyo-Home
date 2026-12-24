@@ -18,7 +18,6 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   ArrowDown,
   ArrowUp,
@@ -31,9 +30,9 @@ import {
 } from 'lucide-react';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY } from '../dictionary';
-import { db, storage } from '../firebase';
+import { db } from '../firebase';
 import { formatFcfa } from '../format';
-import { ImageResizeError, resizeDishImageToWebp } from '../imageResize';
+import { PhotoUploadError, uploadResizedWebpPhoto } from '../photoUpload';
 import type { MenuCategoryDoc, MenuItemDoc, RestaurantDoc } from '../types';
 import {
   EatsBottomPanel,
@@ -324,20 +323,16 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
     setPhotoError(null);
     setUploadingPhoto(true);
     try {
-      const resized = await resizeDishImageToWebp(file);
-      const fileRef = ref(
-        storage,
-        `restaurants/${restaurant.id}/dishes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`
+      const url = await uploadResizedWebpPhoto(
+        file,
+        `restaurants/${restaurant.id}/dishes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`,
+        lang
       );
-      await uploadBytes(fileRef, resized.blob, { contentType: 'image/webp' });
-      const url = await getDownloadURL(fileRef);
       setDishPhotoUrl(url);
     } catch (err) {
-      if (err instanceof ImageResizeError) {
-        setPhotoError(err.code === 'too_large' ? copy.photoTooLarge : copy.photoBadType);
-      } else {
-        setPhotoError(copy.photoFailed);
-      }
+      setPhotoError(
+        err instanceof PhotoUploadError ? err.userMessage : copy.photoFailed
+      );
     } finally {
       setUploadingPhoto(false);
     }

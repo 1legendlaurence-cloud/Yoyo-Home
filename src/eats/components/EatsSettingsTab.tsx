@@ -1,9 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { Upload } from 'lucide-react';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY } from '../dictionary';
 import { db } from '../firebase';
 import { normalizeCameroonPhone } from '../format';
+import { PhotoUploadError, uploadResizedWebpPhoto } from '../photoUpload';
 import type { RestaurantDoc } from '../types';
 import { EatsButton, EatsCard } from './BaseUi';
 
@@ -29,6 +31,9 @@ export function EatsSettingsTab({
   const isFr = lang === 'fr';
 
   const [name, setName] = useState(restaurant.name);
+  const [coverPhotoUrl, setCoverPhotoUrl] = useState(restaurant.coverPhotoUrl || '');
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [coverError, setCoverError] = useState<string | null>(null);
   const [phone, setPhone] = useState(() => toLocalDisplay(restaurant.phone));
   const [whatsapp, setWhatsapp] = useState(() => toLocalDisplay(restaurant.whatsapp));
   const [mtnMomo, setMtnMomo] = useState(() => toLocalDisplay(restaurant.mtnMomoNumber));
@@ -51,11 +56,23 @@ export function EatsSettingsTab({
     setName(restaurant.name);
   }, [restaurant.name]);
 
+  useEffect(() => {
+    setCoverPhotoUrl(restaurant.coverPhotoUrl || '');
+  }, [restaurant.coverPhotoUrl]);
+
   const copy = isFr
     ? {
         title: 'Paramètres',
         nameLabel: 'Nom du restaurant',
         badName: 'Entrez un nom d’au moins 2 caractères.',
+        coverLabel: 'Image de couverture du restaurant',
+        coverUpload: 'Choisir une image',
+        coverUploading: 'Envoi…',
+        coverHint: 'Max 5 Mo · affichée sur la page d’accueil',
+        coverOr: 'ou',
+        coverUrlLabel: 'Ou lien d’image (https://)',
+        coverBadUrl: 'Le lien d’image doit commencer par https:// ou /.',
+        coverFailed: 'Impossible d’envoyer l’image. Réessayez.',
         phoneLabel: 'Téléphone du restaurant',
         waLabel: 'Numéro WhatsApp',
         mtnLabel: 'MTN MoMo (facultatif)',
@@ -71,6 +88,14 @@ export function EatsSettingsTab({
         title: 'Settings',
         nameLabel: 'Restaurant name',
         badName: 'Enter a name with at least 2 characters.',
+        coverLabel: 'Restaurant thumbnail',
+        coverUpload: 'Choose photo',
+        coverUploading: 'Uploading…',
+        coverHint: 'Max 5 MB · shown on the Eats home screen',
+        coverOr: 'or',
+        coverUrlLabel: 'Or image link (https://)',
+        coverBadUrl: 'Image link must start with https:// or /.',
+        coverFailed: 'Could not upload photo. Please try again.',
         phoneLabel: 'Restaurant phone',
         waLabel: 'WhatsApp number',
         mtnLabel: 'MTN MoMo (optional)',
@@ -83,14 +108,47 @@ export function EatsSettingsTab({
         saved: 'Settings saved.',
       };
 
+  const handleCoverSelect = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setCoverError(null);
+    setUploadingCover(true);
+    try {
+      const url = await uploadResizedWebpPhoto(
+        file,
+        `restaurants/${restaurant.id}/cover-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`,
+        lang
+      );
+      setCoverPhotoUrl(url);
+    } catch (err) {
+      setCoverError(
+        err instanceof PhotoUploadError ? err.userMessage : copy.coverFailed
+      );
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
   const handleSave = async (event: FormEvent) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || uploadingCover) return;
     setErrorMsg(null);
 
     const cleanName = name.trim().slice(0, 100);
     if (cleanName.length < 2) {
       setErrorMsg(copy.badName);
+      return;
+    }
+
+    const cleanCoverUrl = coverPhotoUrl.trim();
+    if (
+      cleanCoverUrl &&
+      (cleanCoverUrl.length > 500 ||
+        (!cleanCoverUrl.startsWith('https://') && !cleanCoverUrl.startsWith('/')))
+    ) {
+      setErrorMsg(copy.coverBadUrl);
       return;
     }
 
@@ -116,6 +174,7 @@ export function EatsSettingsTab({
     try {
       await updateDoc(doc(db, 'restaurants', restaurant.id), {
         name: cleanName,
+        coverPhotoUrl: cleanCoverUrl,
         phone: normalizedPhone,
         whatsapp: normalizedWa,
         mtnMomoNumber: normalizedMtn || '',
@@ -129,6 +188,7 @@ export function EatsSettingsTab({
       onUpdated({
         ...restaurant,
         name: cleanName,
+        coverPhotoUrl: cleanCoverUrl,
         phone: normalizedPhone,
         whatsapp: normalizedWa,
         mtnMomoNumber: normalizedMtn || '',
@@ -175,6 +235,45 @@ export function EatsSettingsTab({
               value={name}
               disabled={saving}
               onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+
+          <div className="eats-field">
+            <span className="eats-field-label">{copy.coverLabel}</span>
+            {coverPhotoUrl && (
+              <img src={coverPhotoUrl} alt="" className="eats-mtab-preview-img" />
+            )}
+            <label className="dish-upload-box">
+              <Upload size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{uploadingCover ? copy.coverUploading : copy.coverUpload}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="eats-sr-only-field"
+                disabled={saving || uploadingCover}
+                onChange={(e) => void handleCoverSelect(e)}
+              />
+            </label>
+            <span className="dish-hint">{copy.coverHint}</span>
+            {coverError && (
+              <p className="dish-error" role="alert">
+                {coverError}
+              </p>
+            )}
+            <div className="dish-or-divider" aria-hidden="true">
+              <span className="dish-or-text">{copy.coverOr}</span>
+            </div>
+            <label htmlFor="set-cover-url" className="eats-field-label">
+              {copy.coverUrlLabel}
+            </label>
+            <input
+              id="set-cover-url"
+              type="url"
+              className="eats-input"
+              placeholder="https://"
+              value={coverPhotoUrl}
+              disabled={saving}
+              onChange={(e) => setCoverPhotoUrl(e.target.value)}
             />
           </div>
 
