@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { COPY, type CopyKey, type Lang, navigateTo } from '../yoyo';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { LanguageSwitch } from './LanguageSwitch';
 
 interface HeaderProps {
@@ -105,10 +106,10 @@ export function Header({ lang, currentPath, onLanguageChange }: HeaderProps) {
       <div className="yoyo-container yoyo-header-inner">
         <a href="/" className="yoyo-brand" onClick={handleBrandClick} aria-label="YoYo">
           <img
-            src="/yoyo-logo-new.png"
+            src="/yoyo-logo.svg"
             alt="YoYo"
-            width={1447}
-            height={569}
+            width={997}
+            height={454}
             className="yoyo-logo-img yoyo-logo-full"
           />
         </a>
@@ -220,6 +221,7 @@ export function Header({ lang, currentPath, onLanguageChange }: HeaderProps) {
           >
             {dict.header_button}
           </a>
+          <PWAInstallButton lang={lang} variant="deep-green" fullWidth />
         </div>
       )}
     </header>

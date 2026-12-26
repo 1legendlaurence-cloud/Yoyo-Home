@@ -330,8 +330,29 @@ async function startServer() {
 
   if (!isProd) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
+    });
+    // Vite 8 client unconditionally calls transport.connect() even with hmr/ws disabled.
+    app.get('/@vite/client', async (_req, res, next) => {
+      try {
+        const result = await vite.transformRequest('/@vite/client');
+        if (!result) return next();
+        const code = result.code.replace(
+          'transport.connect(createHMRHandler(handleMessage));',
+          '/* HMR/WS disabled in preview */'
+        );
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.send(code);
+      } catch {
+        next();
+      }
+    });
+    app.get('/@vite-plugin-pwa/pwa-entry-point-loaded', (_req, res) => {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.send('export default function registerDevSW() {}');
     });
     app.use(vite.middlewares);
   } else {

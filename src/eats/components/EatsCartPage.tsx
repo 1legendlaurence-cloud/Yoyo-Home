@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
-import { ArrowLeft, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, Trash2 } from 'lucide-react';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import type { Lang } from '../../yoyo';
 import { getCartSubtotal, type CartLine, type CartState } from '../cart';
@@ -9,7 +9,7 @@ import { db } from '../firebase';
 import { formatFcfa } from '../format';
 import { isDiscountCodeUsable } from '../orderLogic';
 import type { DiscountCodeDoc } from '../types';
-import { EatsButton, EatsCard } from './BaseUi';
+import { EatsBottomPanel, EatsButton, EatsCard } from './BaseUi';
 
 interface EatsCartPageProps {
   lang: Lang;
@@ -18,6 +18,8 @@ interface EatsCartPageProps {
   onBack: () => void;
   onBackHome: () => void;
   onChangeLineQty: (line: CartLine, delta: number) => void;
+  onRemoveLine: (line: CartLine) => void;
+  onCancelOrder: () => void;
   onApplyDiscount: (code: DiscountCodeDoc | null, discountAmount: number) => void;
   onContinue: () => void;
   onNotify: (msg: string) => void;
@@ -30,16 +32,38 @@ export function EatsCartPage({
   onBack,
   onBackHome,
   onChangeLineQty,
+  onRemoveLine,
+  onCancelOrder,
   onApplyDiscount,
   onContinue,
   onNotify,
 }: EatsCartPageProps) {
   const dict = EATS_COPY[lang];
+  const isFr = lang === 'fr';
   const [promoInput, setPromoInput] = useState(cart?.promoCode || '');
   const [checkingPromo, setCheckingPromo] = useState(false);
   const [promoFeedback, setPromoFeedback] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
     cart?.promoCode ? { kind: 'ok', text: dict.cart_promo_applied } : null
   );
+  const [confirmCancel, setConfirmCancel] = useState(false);
+
+  const cancelCopy = isFr
+    ? {
+        removeItem: (name: string) => `Retirer ${name}`,
+        cancelOrder: 'Annuler la commande',
+        cancelTitle: 'Annuler cette commande ?',
+        cancelBody: 'Tous les plats de votre panier seront supprimés.',
+        confirmCancel: 'Oui, annuler',
+        keepOrder: 'Garder ma commande',
+      }
+    : {
+        removeItem: (name: string) => `Remove ${name}`,
+        cancelOrder: 'Cancel order',
+        cancelTitle: 'Cancel this order?',
+        cancelBody: 'All items in your cart will be cleared.',
+        confirmCancel: 'Yes, cancel',
+        keepOrder: 'Keep my order',
+      };
 
   const subtotal = getCartSubtotal(cart);
   const discount = cart?.discountAmount || 0;
@@ -129,31 +153,42 @@ export function EatsCartPage({
                         {formatFcfa(line.priceFcfa * line.quantity)}
                       </span>
                     </div>
-                    <div className="eats-qty-control">
+                    <div className="eats-cart-line-bottom flex items-center justify-between gap-3">
+                      <div className="eats-qty-control">
+                        <button
+                          type="button"
+                          className="eats-qty-btn"
+                          aria-label={
+                            lang === 'fr'
+                              ? `Retirer un ${line.name}`
+                              : `Remove one ${line.name}`
+                          }
+                          onClick={() => onChangeLineQty(line, -1)}
+                        >
+                          <Minus size={18} strokeWidth={2.6} aria-hidden="true" />
+                        </button>
+                        <span className="eats-qty-value">{line.quantity}</span>
+                        <button
+                          type="button"
+                          className="eats-qty-btn eats-qty-btn-plus"
+                          aria-label={
+                            lang === 'fr'
+                              ? `Ajouter un ${line.name}`
+                              : `Add one ${line.name}`
+                          }
+                          onClick={() => onChangeLineQty(line, 1)}
+                        >
+                          <Plus size={18} strokeWidth={2.6} aria-hidden="true" />
+                        </button>
+                      </div>
+
                       <button
                         type="button"
-                        className="eats-qty-btn"
-                        aria-label={
-                          lang === 'fr'
-                            ? `Retirer un ${line.name}`
-                            : `Remove one ${line.name}`
-                        }
-                        onClick={() => onChangeLineQty(line, -1)}
+                        className="eats-mtab-icon-btn"
+                        aria-label={cancelCopy.removeItem(line.name)}
+                        onClick={() => onRemoveLine(line)}
                       >
-                        <Minus size={18} strokeWidth={2.6} aria-hidden="true" />
-                      </button>
-                      <span className="eats-qty-value">{line.quantity}</span>
-                      <button
-                        type="button"
-                        className="eats-qty-btn eats-qty-btn-plus"
-                        aria-label={
-                          lang === 'fr'
-                            ? `Ajouter un ${line.name}`
-                            : `Add one ${line.name}`
-                        }
-                        onClick={() => onChangeLineQty(line, 1)}
-                      >
-                        <Plus size={18} strokeWidth={2.6} aria-hidden="true" />
+                        <Trash2 size={17} strokeWidth={2.3} aria-hidden="true" />
                       </button>
                     </div>
                   </EatsCard>
@@ -218,10 +253,45 @@ export function EatsCartPage({
               <EatsButton variant="primary" fullWidth onClick={onContinue}>
                 {dict.cart_continue}
               </EatsButton>
+
+              <EatsButton
+                variant="secondary"
+                fullWidth
+                onClick={() => setConfirmCancel(true)}
+              >
+                {cancelCopy.cancelOrder}
+              </EatsButton>
             </>
           )}
         </main>
       </div>
+
+      <EatsBottomPanel
+        open={confirmCancel}
+        title={cancelCopy.cancelTitle}
+        onClose={() => setConfirmCancel(false)}
+      >
+        <p className="eats-home-empty-text mb-5">{cancelCopy.cancelBody}</p>
+        <div className="eats-sheet-actions">
+          <EatsButton
+            variant="primary"
+            fullWidth
+            onClick={() => {
+              setConfirmCancel(false);
+              onCancelOrder();
+            }}
+          >
+            {cancelCopy.confirmCancel}
+          </EatsButton>
+          <EatsButton
+            variant="secondary"
+            fullWidth
+            onClick={() => setConfirmCancel(false)}
+          >
+            {cancelCopy.keepOrder}
+          </EatsButton>
+        </div>
+      </EatsBottomPanel>
     </div>
   );
 }

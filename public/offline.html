@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YoYo — Offline</title>
+    <meta name="theme-color" content="#F6F4EC" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        letter-spacing: normal;
+        text-transform: none;
+        box-shadow: none;
+        text-shadow: none;
+        border: 0;
+        outline: none;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background-color: #F6F4EC;
+        color: #1F2218;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      main {
+        width: 100%;
+        max-width: 440px;
+        background-color: #ECE8DA;
+        border-radius: 28px;
+        padding: 32px 24px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .logo {
+        height: 36px;
+        width: auto;
+        display: block;
+      }
+      .lang-switch {
+        display: inline-flex;
+        background-color: #F6F4EC;
+        border-radius: 9999px;
+        padding: 4px;
+        gap: 4px;
+      }
+      .lang-btn {
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 9999px;
+        background-color: transparent;
+        color: #1F2218;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .lang-btn.is-active {
+        background-color: #586C30;
+        color: #F6F4EC;
+      }
+      .badge {
+        width: 64px;
+        height: 64px;
+        border-radius: 9999px;
+        background-color: #B7D044;
+        color: #1F2218;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.5;
+        color: #4A5040;
+      }
+      .actions {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 6px;
+      }
+      .btn {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 24px;
+        border-radius: 9999px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn-primary {
+        background-color: #586C30;
+        color: #F6F4EC;
+      }
+      .btn-secondary {
+        background-color: #F6F4EC;
+        color: #1F2218;
+      }
+      :focus-visible {
+        background-color: #B7D044;
+        color: #1F2218;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <img src="/yoyo-logo.svg" alt="YoYo" class="logo" width="997" height="454" />
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" id="btn-en">En</button>
+          <button type="button" class="lang-btn" id="btn-fr">Fr</button>
+        </div>
+      </div>
+
+      <div class="badge" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M12 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-4.9-2.9a7 7 0 0 1 9.8 0 1.2 1.2 0 0 1-1.7 1.7 4.6 4.6 0 0 0-6.4 0 1.2 1.2 0 0 1-1.7-1.7Zm-3.6-3.5a12 12 0 0 1 17 0 1.2 1.2 0 0 1-1.7 1.7 9.6 9.6 0 0 0-13.6 0 1.2 1.2 0 0 1-1.7-1.7ZM12 4a17 17 0 0 1 11.4 4.4 1.2 1.2 0 0 1-1.6 1.8 14.6 14.6 0 0 0-19.6 0 1.2 1.2 0 0 1-1.6-1.8A17 17 0 0 1 12 4Z"
+          />
+        </svg>
+      </div>
+
+      <h1 id="title">You are offline</h1>
+      <p id="text">
+        Check your internet connection and try again. Any event tickets already saved on this phone can still open without internet.
+      </p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="retry-btn">Try again</button>
+        <a href="/events" class="btn btn-secondary" id="tickets-btn">Open my saved tickets</a>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var copy = {
+          en: {
+            docTitle: 'YoYo — Offline',
+            title: 'You are offline',
+            text: 'Check your internet connection and try again. Any event tickets already saved on this phone can still open without internet.',
+            retry: 'Try again',
+            tickets: 'Open my saved tickets',
+          },
+          fr: {
+            docTitle: 'YoYo — Hors ligne',
+            title: 'Vous êtes hors ligne',
+            text: 'Vérifiez votre connexion internet et réessayez. Les billets déjà enregistrés sur ce téléphone restent accessibles sans internet.',
+            retry: 'Réessayer',
+            tickets: 'Ouvrir mes billets enregistrés',
+          },
+        };
+
+        var lang = 'en';
+        try {
+          var saved = window.localStorage.getItem('yoyo_lang');
+          if (saved === 'fr' || saved === 'en') {
+            lang = saved;
+          } else if ((navigator.language || '').toLowerCase().indexOf('fr') === 0) {
+            lang = 'fr';
+          }
+        } catch (e) {}
+
+        function apply(next) {
+          lang = next;
+          var dict = copy[next];
+          document.documentElement.lang = next;
+          document.title = dict.docTitle;
+          document.getElementById('title').textContent = dict.title;
+          document.getElementById('text').textContent = dict.text;
+          document.getElementById('retry-btn').textContent = dict.retry;
+          document.getElementById('tickets-btn').textContent = dict.tickets;
+          document.getElementById('btn-en').classList.toggle('is-active', next === 'en');
+          document.getElementById('btn-fr').classList.toggle('is-active', next === 'fr');
+          try {
+            window.localStorage.setItem('yoyo_lang', next);
+          } catch (e) {}
+        }
+
+        document.getElementById('btn-en').addEventListener('click', function () {
+          apply('en');
+        });
+        document.getElementById('btn-fr').addEventListener('click', function () {
+          apply('fr');
+        });
+        document.getElementById('retry-btn').addEventListener('click', function () {
+          window.location.reload();
+        });
+        window.addEventListener('online', function () {
+          window.location.reload();
+        });
+
+        apply(lang);
+      })();
+    </script>
+  </body>
+</html>

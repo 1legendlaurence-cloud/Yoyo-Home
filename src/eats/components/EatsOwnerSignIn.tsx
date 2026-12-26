@@ -266,8 +266,10 @@ export function EatsOwnerSignIn({
           </button>
 
           <img
-            src="/yoyo-eats-logo-new.png"
+            src="/yoyo-eats-logo.svg"
             alt="YoYo Eats"
+            width={1013}
+            height={492}
             className="osi-logo"
           />
 

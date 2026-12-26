@@ -1,3 +1,4 @@
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import { COPY, type Lang, buildWhatsAppUrl, navigateTo, resolveEatsUrl, useRevealOnScroll } from '../yoyo';
 
 interface ServicesPageProps {
@@ -43,6 +44,7 @@ export function ServicesPage({ lang }: ServicesPageProps) {
               >
                 {dict.services_page_btn_learn}
               </a>
+              <PWAInstallButton lang={lang} variant="deep-green" />
             </div>
           </div>
         </div>
@@ -65,10 +67,10 @@ export function ServicesPage({ lang }: ServicesPageProps) {
             <article className="yoyo-sp-card yoyo-sp-card-eats">
               <div className="yoyo-sp-card-logo-wrap">
                 <img
-                  src="/yoyo-eats-logo-new.png"
+                  src="/yoyo-eats-logo.svg"
                   alt="YoYo Eats"
-                  width={1306}
-                  height={528}
+                  width={1013}
+                  height={492}
                   loading="lazy"
                   decoding="async"
                   className="yoyo-sp-eats-logo"
@@ -96,13 +98,13 @@ export function ServicesPage({ lang }: ServicesPageProps) {
               </div>
             </article>
 
-            <article className="yoyo-sp-card yoyo-sp-card-booking" aria-disabled="true">
+            <article className="yoyo-sp-card yoyo-sp-card-booking">
               <div className="yoyo-sp-card-logo-wrap">
                 <img
-                  src="/yoyo-bookings-logo.png"
+                  src="/yoyo-bookings-logo.svg"
                   alt="YoYo Bookings"
-                  width={1435}
-                  height={610}
+                  width={1113}
+                  height={492}
                   loading="lazy"
                   decoding="async"
                   className="yoyo-sp-bookings-logo"
@@ -112,13 +114,47 @@ export function ServicesPage({ lang }: ServicesPageProps) {
                 {dict.services_page_booking_desc}
               </p>
               <div className="yoyo-sp-card-footer">
-                <span
-                  className="yoyo-btn yoyo-btn-inactive yoyo-sp-card-btn"
-                  aria-disabled="true"
-                  data-i18n="services_page_booking_status"
+                <a
+                  href="/booking"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigateTo('/booking');
+                  }}
+                  className="yoyo-btn yoyo-btn-primary yoyo-sp-card-btn"
+                  data-i18n="services_page_booking_cta"
                 >
-                  {dict.services_page_booking_status}
-                </span>
+                  {dict.services_page_booking_cta}
+                </a>
+              </div>
+            </article>
+
+            <article className="yoyo-sp-card yoyo-sp-card-events">
+              <div className="yoyo-sp-card-logo-wrap">
+                <img
+                  src="/yoyo-events-logo.svg"
+                  alt="YoYo Events"
+                  width={1028}
+                  height={492}
+                  loading="lazy"
+                  decoding="async"
+                  className="yoyo-sp-events-logo"
+                />
+              </div>
+              <p className="yoyo-sp-card-desc" data-i18n="services_page_events_desc">
+                {dict.services_page_events_desc}
+              </p>
+              <div className="yoyo-sp-card-footer">
+                <a
+                  href="/events"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigateTo('/events');
+                  }}
+                  className="yoyo-btn yoyo-btn-primary yoyo-sp-card-btn"
+                  data-i18n="services_page_events_cta"
+                >
+                  {dict.services_page_events_cta}
+                </a>
               </div>
             </article>
           </div>

@@ -15,7 +15,10 @@
           "format": "date-time"
         }
       },
-      "required": ["email", "createdAt"]
+      "required": [
+        "email",
+        "createdAt"
+      ]
     },
     "Industry": {
       "title": "Industry",
@@ -49,7 +52,14 @@
           "format": "date-time"
         }
       },
-      "required": ["name", "vendorLabel", "productLabel", "isActive", "createdAt", "updatedAt"]
+      "required": [
+        "name",
+        "vendorLabel",
+        "productLabel",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "Restaurant": {
       "title": "Restaurant",
@@ -160,14 +170,22 @@
         },
         "role": {
           "type": "string",
-          "enum": ["owner", "manager"]
+          "enum": [
+            "owner",
+            "manager"
+          ]
         },
         "createdAt": {
           "type": "string",
           "format": "date-time"
         }
       },
-      "required": ["userId", "restaurantId", "role", "createdAt"]
+      "required": [
+        "userId",
+        "restaurantId",
+        "role",
+        "createdAt"
+      ]
     },
     "MenuCategory": {
       "title": "MenuCategory",
@@ -199,7 +217,14 @@
           "format": "date-time"
         }
       },
-      "required": ["restaurantId", "name", "sortOrder", "isActive", "createdAt", "updatedAt"]
+      "required": [
+        "restaurantId",
+        "name",
+        "sortOrder",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "MenuItem": {
       "title": "MenuItem",
@@ -283,7 +308,10 @@
         },
         "type": {
           "type": "string",
-          "enum": ["percent", "fixed"]
+          "enum": [
+            "percent",
+            "fixed"
+          ]
         },
         "value": {
           "type": "integer"
@@ -389,15 +417,27 @@
         },
         "paymentMethod": {
           "type": "string",
-          "enum": ["mobile_money", "cash"]
+          "enum": [
+            "mobile_money",
+            "cash"
+          ]
         },
         "paymentStatus": {
           "type": "string",
-          "enum": ["unpaid", "paid"]
+          "enum": [
+            "unpaid",
+            "paid"
+          ]
         },
         "orderStatus": {
           "type": "string",
-          "enum": ["new", "preparing", "on_the_way", "delivered", "cancelled"]
+          "enum": [
+            "new",
+            "preparing",
+            "on_the_way",
+            "delivered",
+            "cancelled"
+          ]
         },
         "privateToken": {
           "type": "string",
@@ -501,15 +541,27 @@
         },
         "paymentMethod": {
           "type": "string",
-          "enum": ["mobile_money", "cash"]
+          "enum": [
+            "mobile_money",
+            "cash"
+          ]
         },
         "paymentStatus": {
           "type": "string",
-          "enum": ["unpaid", "paid"]
+          "enum": [
+            "unpaid",
+            "paid"
+          ]
         },
         "orderStatus": {
           "type": "string",
-          "enum": ["new", "preparing", "on_the_way", "delivered", "cancelled"]
+          "enum": [
+            "new",
+            "preparing",
+            "on_the_way",
+            "delivered",
+            "cancelled"
+          ]
         },
         "createdAt": {
           "type": "string",
@@ -540,44 +592,1766 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "BookingSettings": {
+      "title": "BookingSettings",
+      "description": "Admin-only YoYo Booking settings (payment numbers, default commissions, same-day fee, cancellation terms).",
+      "type": "object",
+      "properties": {
+        "mtnMomoNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "orangeMoneyNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "commissionBirthdayPct": {
+          "type": "integer"
+        },
+        "commissionChauffeurPct": {
+          "type": "integer"
+        },
+        "commissionCarPct": {
+          "type": "integer"
+        },
+        "commissionTicketsPct": {
+          "type": "integer"
+        },
+        "ticketHoldMinutes": {
+          "type": "integer",
+          "description": "Minutes unpaid event tickets are held before automatic expiry release (default 60)."
+        },
+        "sameDayPayoutFeePct": {
+          "type": "integer"
+        },
+        "cancellationTermsEn": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "cancellationTermsFr": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "mtnMomoNumber",
+        "orangeMoneyNumber",
+        "commissionBirthdayPct",
+        "commissionChauffeurPct",
+        "commissionCarPct",
+        "commissionTicketsPct",
+        "sameDayPayoutFeePct",
+        "cancellationTermsEn",
+        "cancellationTermsFr",
+        "isDemo",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingBusiness": {
+      "title": "BookingBusiness",
+      "description": "Admin-only partner business record containing private phone, payout number, internal subsidiary flag, and commission overrides.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "payoutNumber": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "suspended"
+          ]
+        },
+        "isSubsidiary": {
+          "type": "boolean"
+        },
+        "commissionBirthdayPct": {
+          "type": "integer"
+        },
+        "commissionChauffeurPct": {
+          "type": "integer"
+        },
+        "commissionCarPct": {
+          "type": "integer"
+        },
+        "commissionTicketsPct": {
+          "type": "integer",
+          "description": "Optional per-business event ticket commission override (-1 means use default from bookingSettings/default)."
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "contactName",
+        "phone",
+        "payoutNumber",
+        "status",
+        "isSubsidiary",
+        "commissionBirthdayPct",
+        "commissionChauffeurPct",
+        "commissionCarPct",
+        "isDemo",
+        "createdByUid",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingOffer": {
+      "title": "BookingOffer",
+      "description": "Publicly readable booking offer once approved and its parent business is approved (no private business contact details).",
+      "type": "object",
+      "properties": {
+        "businessId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "businessApproved": {
+          "type": "boolean"
+        },
+        "bookingType": {
+          "type": "string",
+          "enum": [
+            "birthday",
+            "chauffeur",
+            "car"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "approved",
+            "hidden"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "photos": {
+          "type": "array"
+        },
+        "priceFcfa": {
+          "type": "integer"
+        },
+        "includedText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "experienceYears": {
+          "type": "integer"
+        },
+        "hoursPerDay": {
+          "type": "integer"
+        },
+        "extraHourPriceFcfa": {
+          "type": "integer"
+        },
+        "seats": {
+          "type": "integer"
+        },
+        "depositFcfa": {
+          "type": "integer"
+        },
+        "conditionsText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "withDriver": {
+          "type": "boolean"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "businessId",
+        "businessName",
+        "businessApproved",
+        "bookingType",
+        "status",
+        "title",
+        "description",
+        "photos",
+        "priceFcfa",
+        "includedText",
+        "experienceYears",
+        "hoursPerDay",
+        "extraHourPriceFcfa",
+        "seats",
+        "depositFcfa",
+        "conditionsText",
+        "withDriver",
+        "isDemo",
+        "createdByUid",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Private customer booking request (admin-only reads/updates; public create validated against authoritative offer price).",
+      "type": "object",
+      "properties": {
+        "bookingNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "offerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "businessId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "offerTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "bookingType": {
+          "type": "string",
+          "enum": [
+            "birthday",
+            "chauffeur",
+            "car"
+          ]
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "customerLang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr"
+          ]
+        },
+        "startDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "endDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "days": {
+          "type": "integer"
+        },
+        "place": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "unitPriceFcfa": {
+          "type": "integer"
+        },
+        "extraHourPriceFcfa": {
+          "type": "integer"
+        },
+        "hoursPerDay": {
+          "type": "integer"
+        },
+        "depositFcfa": {
+          "type": "integer"
+        },
+        "totalFcfa": {
+          "type": "integer"
+        },
+        "commissionRatePct": {
+          "type": "integer"
+        },
+        "commissionAmountFcfa": {
+          "type": "integer"
+        },
+        "refundAmountFcfa": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "accepted",
+            "payment_submitted",
+            "paid",
+            "completed",
+            "declined",
+            "cancelled",
+            "refunded",
+            "expired"
+          ]
+        },
+        "txnNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "privateToken": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "acceptedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "paidAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingNumber",
+        "offerId",
+        "businessId",
+        "businessName",
+        "offerTitle",
+        "bookingType",
+        "customerName",
+        "customerPhone",
+        "customerLang",
+        "startDate",
+        "endDate",
+        "startTime",
+        "days",
+        "place",
+        "message",
+        "unitPriceFcfa",
+        "extraHourPriceFcfa",
+        "hoursPerDay",
+        "depositFcfa",
+        "totalFcfa",
+        "commissionRatePct",
+        "commissionAmountFcfa",
+        "refundAmountFcfa",
+        "status",
+        "txnNumber",
+        "privateToken",
+        "isDemo",
+        "acceptedAt",
+        "paidAt",
+        "completedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingToken": {
+      "title": "BookingToken",
+      "description": "Non-PII customer booking status lookup keyed by an unguessable private token (list denied).",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "bookingNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "offerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "offerTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "bookingType": {
+          "type": "string",
+          "enum": [
+            "birthday",
+            "chauffeur",
+            "car"
+          ]
+        },
+        "customerLang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr"
+          ]
+        },
+        "startDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "endDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "days": {
+          "type": "integer"
+        },
+        "place": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "unitPriceFcfa": {
+          "type": "integer"
+        },
+        "extraHourPriceFcfa": {
+          "type": "integer"
+        },
+        "hoursPerDay": {
+          "type": "integer"
+        },
+        "depositFcfa": {
+          "type": "integer"
+        },
+        "totalFcfa": {
+          "type": "integer"
+        },
+        "refundAmountFcfa": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "accepted",
+            "payment_submitted",
+            "paid",
+            "completed",
+            "declined",
+            "cancelled",
+            "refunded",
+            "expired"
+          ]
+        },
+        "payMtnNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "payOrangeNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "txnNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "acceptedAtMs": {
+          "type": "integer"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "bookingNumber",
+        "offerId",
+        "offerTitle",
+        "bookingType",
+        "customerLang",
+        "startDate",
+        "endDate",
+        "startTime",
+        "days",
+        "place",
+        "unitPriceFcfa",
+        "extraHourPriceFcfa",
+        "hoursPerDay",
+        "depositFcfa",
+        "totalFcfa",
+        "refundAmountFcfa",
+        "status",
+        "payMtnNumber",
+        "payOrangeNumber",
+        "txnNumber",
+        "acceptedAtMs",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingUsedTxn": {
+      "title": "BookingUsedTxn",
+      "description": "Write-once ledger of submitted Mobile Money transaction IDs to prevent reuse.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "txnNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "txnNumber",
+        "createdAt"
+      ]
+    },
+    "BookingDateLock": {
+      "title": "BookingDateLock",
+      "description": "Per-offer per-day availability lock keyed as {offerId}_{YYYY-MM-DD}.",
+      "type": "object",
+      "properties": {
+        "offerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "dateKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "bookingId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "offerId",
+        "dateKey",
+        "bookingId",
+        "isActive",
+        "createdAt"
+      ]
+    },
+    "BookingPayout": {
+      "title": "BookingPayout",
+      "description": "Admin-only payout ledger record tracking amount owed to a business after commission and optional same-day fee.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "bookingNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "bookingType": {
+          "type": "string",
+          "enum": [
+            "birthday",
+            "chauffeur",
+            "car",
+            "tickets"
+          ]
+        },
+        "isSubsidiary": {
+          "type": "boolean"
+        },
+        "amountPaidFcfa": {
+          "type": "integer"
+        },
+        "refundAmountFcfa": {
+          "type": "integer"
+        },
+        "amountKeptFcfa": {
+          "type": "integer"
+        },
+        "commissionRatePct": {
+          "type": "integer"
+        },
+        "commissionAmountFcfa": {
+          "type": "integer"
+        },
+        "sameDayRequested": {
+          "type": "boolean"
+        },
+        "sameDayFeePct": {
+          "type": "integer"
+        },
+        "sameDayFeeFcfa": {
+          "type": "integer"
+        },
+        "amountOwedFcfa": {
+          "type": "integer"
+        },
+        "dueDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "unpaid",
+            "paid"
+          ]
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "paidAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "bookingNumber",
+        "businessId",
+        "businessName",
+        "bookingType",
+        "isSubsidiary",
+        "amountPaidFcfa",
+        "refundAmountFcfa",
+        "amountKeptFcfa",
+        "commissionRatePct",
+        "commissionAmountFcfa",
+        "sameDayRequested",
+        "sameDayFeePct",
+        "sameDayFeeFcfa",
+        "amountOwedFcfa",
+        "dueDate",
+        "status",
+        "isDemo",
+        "paidAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Event listing for YoYo Events; public read only when approved and parent business is approved.",
+      "type": "object",
+      "properties": {
+        "businessId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "businessApproved": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "salesCloseAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lowestPriceFcfa": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "approved",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "totalSoldCount": {
+          "type": "integer"
+        },
+        "totalEnteredCount": {
+          "type": "integer"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "businessId",
+        "businessName",
+        "businessApproved",
+        "title",
+        "description",
+        "photoUrl",
+        "venue",
+        "startsAt",
+        "salesCloseAt",
+        "lowestPriceFcfa",
+        "status",
+        "totalSoldCount",
+        "totalEnteredCount",
+        "isDemo",
+        "createdByUid",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventTicketType": {
+      "title": "EventTicketType",
+      "description": "Ticket category with atomic held and sold stock counters under an event.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "priceFcfa": {
+          "type": "integer"
+        },
+        "totalQty": {
+          "type": "integer"
+        },
+        "heldQty": {
+          "type": "integer"
+        },
+        "soldQty": {
+          "type": "integer"
+        },
+        "maxPerOrder": {
+          "type": "integer"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "lastHoldId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eventId",
+        "name",
+        "priceFcfa",
+        "totalQty",
+        "heldQty",
+        "soldQty",
+        "maxPerOrder",
+        "sortOrder",
+        "lastHoldId",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventHold": {
+      "title": "EventHold",
+      "description": "Non-PII hold lock enabling atomic stock reservation and safe expiry release without exposing customer orders.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ticketTypeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "qty": {
+          "type": "integer"
+        },
+        "holdEndsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "held",
+            "released"
+          ]
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "eventId",
+        "ticketTypeId",
+        "qty",
+        "holdEndsAt",
+        "status",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventOrder": {
+      "title": "EventOrder",
+      "description": "Private ticket order (admin-only reads/updates; public create validated against authoritative ticket type prices).",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "eventTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "eventVenue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "eventStartsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "businessId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "customerLang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1 to 5 distinct ticket types; total qty 1 to 10)."
+        },
+        "totalQty": {
+          "type": "integer"
+        },
+        "totalFcfa": {
+          "type": "integer"
+        },
+        "commissionRatePct": {
+          "type": "integer"
+        },
+        "commissionAmountFcfa": {
+          "type": "integer"
+        },
+        "refundAmountFcfa": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "held",
+            "payment_submitted",
+            "paid",
+            "cancelled",
+            "refunded",
+            "expired"
+          ]
+        },
+        "holdEndsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "txnNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "privateToken": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "paidAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "cancelledAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "refundedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "eventId",
+        "eventTitle",
+        "eventVenue",
+        "eventStartsAt",
+        "businessId",
+        "businessName",
+        "customerName",
+        "customerPhone",
+        "customerLang",
+        "items",
+        "totalQty",
+        "totalFcfa",
+        "commissionRatePct",
+        "commissionAmountFcfa",
+        "refundAmountFcfa",
+        "status",
+        "holdEndsAt",
+        "txnNumber",
+        "privateToken",
+        "isDemo",
+        "paidAt",
+        "cancelledAt",
+        "refundedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventOrderToken": {
+      "title": "EventOrderToken",
+      "description": "Non-PII customer event order status snapshot keyed by an unguessable private token (list denied).",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "eventTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "eventVenue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "eventStartsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "customerLang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr"
+          ]
+        },
+        "items": {
+          "type": "array"
+        },
+        "totalQty": {
+          "type": "integer"
+        },
+        "totalFcfa": {
+          "type": "integer"
+        },
+        "refundAmountFcfa": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "held",
+            "payment_submitted",
+            "paid",
+            "cancelled",
+            "refunded",
+            "expired"
+          ]
+        },
+        "holdEndsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "holdMinutes": {
+          "type": "integer"
+        },
+        "payMtnNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "payOrangeNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "txnNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "orderNumber",
+        "eventId",
+        "eventTitle",
+        "eventVenue",
+        "eventStartsAt",
+        "customerLang",
+        "items",
+        "totalQty",
+        "totalFcfa",
+        "refundAmountFcfa",
+        "status",
+        "holdEndsAt",
+        "holdMinutes",
+        "payMtnNumber",
+        "payOrangeNumber",
+        "txnNumber",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventTicket": {
+      "title": "EventTicket",
+      "description": "Admin-only master ticket record keyed by a unique 10-character unambiguous code (no 0, O, 1, or I).",
+      "type": "object",
+      "properties": {
+        "ticketCode": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$"
+        },
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "orderToken": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "eventTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "eventVenue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "eventStartsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ticketTypeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ticketTypeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "holderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "holderPhone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "valid",
+            "used",
+            "void"
+          ]
+        },
+        "usedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketCode",
+        "orderId",
+        "orderToken",
+        "eventId",
+        "eventTitle",
+        "eventVenue",
+        "eventStartsAt",
+        "ticketTypeId",
+        "ticketTypeName",
+        "holderName",
+        "holderPhone",
+        "status",
+        "usedAt",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventIssuedTicket": {
+      "title": "EventIssuedTicket",
+      "description": "Non-PII customer-facing ticket snapshot under the order's private token subcollection.",
+      "type": "object",
+      "properties": {
+        "ticketCode": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$"
+        },
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "eventTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "eventVenue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "eventStartsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ticketTypeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "ticketTypeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "holderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "valid",
+            "used",
+            "void"
+          ]
+        },
+        "usedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketCode",
+        "orderId",
+        "eventId",
+        "eventTitle",
+        "eventVenue",
+        "eventStartsAt",
+        "ticketTypeId",
+        "ticketTypeName",
+        "holderName",
+        "status",
+        "usedAt",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BusinessApplication": {
+      "title": "BusinessApplication",
+      "description": "Public business registration inquiry submitted from the YoYo homepage and readable only by admins.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^2376[0-9]{8}$",
+          "maxLength": 12
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "businessType": {
+          "type": "string",
+          "enum": [
+            "restaurant",
+            "driver",
+            "car_rental",
+            "event_organizer",
+            "party_planner",
+            "other"
+          ]
+        },
+        "neighbourhood": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "applicantLang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "new",
+            "contacted",
+            "approved",
+            "declined"
+          ]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "businessName",
+        "ownerName",
+        "phone",
+        "email",
+        "businessType",
+        "neighbourhood",
+        "message",
+        "applicantLang",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/Admin" },
+      "schema": {
+        "$ref": "#/entities/Admin"
+      },
       "description": "Admin role marker docs (read own only, client writes denied)."
     },
     "/industries/{industryId}": {
-      "schema": { "$ref": "#/entities/Industry" },
+      "schema": {
+        "$ref": "#/entities/Industry"
+      },
       "description": "Active platform industries readable publicly; admin writes only."
     },
     "/restaurants/{restaurantId}": {
-      "schema": { "$ref": "#/entities/Restaurant" },
+      "schema": {
+        "$ref": "#/entities/Restaurant"
+      },
       "description": "Active restaurants readable publicly; writes by members or admin."
     },
     "/restaurants/{restaurantId}/members/{memberUid}": {
-      "schema": { "$ref": "#/entities/TenantMember" },
+      "schema": {
+        "$ref": "#/entities/TenantMember"
+      },
       "description": "Links authenticated Firebase UIDs to managed restaurant."
     },
     "/restaurants/{restaurantId}/categories/{categoryId}": {
-      "schema": { "$ref": "#/entities/MenuCategory" },
+      "schema": {
+        "$ref": "#/entities/MenuCategory"
+      },
       "description": "Menu categories scoped under a restaurant."
     },
     "/restaurants/{restaurantId}/items/{itemId}": {
-      "schema": { "$ref": "#/entities/MenuItem" },
+      "schema": {
+        "$ref": "#/entities/MenuItem"
+      },
       "description": "Dishes scoped under a restaurant."
     },
     "/restaurants/{restaurantId}/discountCodes/{codeId}": {
-      "schema": { "$ref": "#/entities/DiscountCode" },
+      "schema": {
+        "$ref": "#/entities/DiscountCode"
+      },
       "description": "Restaurant discount codes; list restricted to members/admin, single lookup by code ID."
     },
     "/orders/{orderId}": {
-      "schema": { "$ref": "#/entities/Order" },
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
       "description": "Private customer orders; read/list/update strictly restricted to restaurant members or admin."
     },
     "/orderStatusTokens/{token}": {
-      "schema": { "$ref": "#/entities/OrderStatusToken" },
+      "schema": {
+        "$ref": "#/entities/OrderStatusToken"
+      },
       "description": "Non-PII order status lookup keyed by private unguessable token; list denied."
+    },
+    "/bookingSettings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/BookingSettings"
+      },
+      "description": "Admin-only YoYo Booking settings including payment numbers, commissions, and cancellation terms."
+    },
+    "/bookingBusinesses/{businessId}": {
+      "schema": {
+        "$ref": "#/entities/BookingBusiness"
+      },
+      "description": "Admin-only partner business contact, payout numbers, subsidiary flag, and commission overrides."
+    },
+    "/bookingOffers/{offerId}": {
+      "schema": {
+        "$ref": "#/entities/BookingOffer"
+      },
+      "description": "Publicly readable approved booking offers whose parent business is approved; admin full write."
+    },
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/Booking"
+      },
+      "description": "Private customer booking requests; public create validated against offer price, admin-only read/update/delete."
+    },
+    "/bookingTokens/{token}": {
+      "schema": {
+        "$ref": "#/entities/BookingToken"
+      },
+      "description": "Non-PII booking status snapshots keyed by unguessable private token; list denied."
+    },
+    "/bookingUsedTxns/{txnId}": {
+      "schema": {
+        "$ref": "#/entities/BookingUsedTxn"
+      },
+      "description": "Write-once Mobile Money transaction ID registry preventing duplicate reuse."
+    },
+    "/bookingDateLocks/{lockId}": {
+      "schema": {
+        "$ref": "#/entities/BookingDateLock"
+      },
+      "description": "Active per-offer per-day availability locks managed by admin."
+    },
+    "/bookingPayouts/{payoutId}": {
+      "schema": {
+        "$ref": "#/entities/BookingPayout"
+      },
+      "description": "Admin-only payout records tracking commission and same-day fees owed to partner businesses."
+    },
+    "/events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/Event"
+      },
+      "description": "Publicly readable approved events of approved businesses (business name only); admin full write."
+    },
+    "/events/{eventId}/ticketTypes/{ticketTypeId}": {
+      "schema": {
+        "$ref": "#/entities/EventTicketType"
+      },
+      "description": "Event ticket types with atomic heldQty/soldQty stock counters."
+    },
+    "/eventHolds/{holdId}": {
+      "schema": {
+        "$ref": "#/entities/EventHold"
+      },
+      "description": "Zero-PII hold locks enabling atomic reservation and expired hold release."
+    },
+    "/eventOrders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/EventOrder"
+      },
+      "description": "Private customer ticket orders; public create validated against DB prices, admin-only read/update/delete."
+    },
+    "/eventOrderTokens/{token}": {
+      "schema": {
+        "$ref": "#/entities/EventOrderToken"
+      },
+      "description": "Non-PII customer event order status snapshot keyed by private unguessable token; list denied."
+    },
+    "/eventOrderTokens/{token}/issuedTickets/{ticketCode}": {
+      "schema": {
+        "$ref": "#/entities/EventIssuedTicket"
+      },
+      "description": "Non-PII customer ticket cards accessible only through the paid order's private token; admin writes only."
+    },
+    "/eventTickets/{ticketCode}": {
+      "schema": {
+        "$ref": "#/entities/EventTicket"
+      },
+      "description": "Admin-only master tickets keyed by 10-char unambiguous code for door check."
+    },
+    "/businessApplications/{applicationId}": {
+      "schema": {
+        "$ref": "#/entities/BusinessApplication"
+      },
+      "description": "Business registration applications submitted from the YoYo homepage; public create only, admin-only read/update/delete."
     }
   }
 }

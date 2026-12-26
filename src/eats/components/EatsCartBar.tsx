@@ -29,7 +29,7 @@ export function EatsCartBar({ lang, cart, onViewCart }: EatsCartBarProps) {
         </div>
         <button
           type="button"
-          className="yoyo-btn yoyo-btn-primary eats-cart-bar-btn"
+          className="yoyo-btn yoyo-btn-orange eats-cart-bar-btn"
           onClick={onViewCart}
         >
           {dict.cart_view}

@@ -194,7 +194,8 @@ export function Services({ lang }: ServicesProps) {
         >
           {SERVICES.map((service) => {
             const isEats = service.destination === 'eats';
-            const href = isEats ? resolveEatsUrl(lang, service.whatsappKey) : '';
+            const isBooking = service.id === 'booking';
+            const href = isEats ? resolveEatsUrl(lang, service.whatsappKey) : isBooking ? '/booking' : '';
 
             return (
               <article
@@ -227,7 +228,7 @@ export function Services({ lang }: ServicesProps) {
                 </div>
 
                 <div className="yoyo-service-footer">
-                  {isEats ? (
+                  {isEats || isBooking ? (
                     <a
                       href={href}
                       target={href.startsWith('http') ? '_blank' : undefined}

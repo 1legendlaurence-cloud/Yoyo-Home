@@ -22,6 +22,7 @@ import {
   SAMPLE_RESTAURANT_ID,
   seedSampleRestaurant,
 } from '../seed';
+import { BusinessApplicationsAdmin } from '../../components/BusinessApplicationsAdmin';
 import type { RestaurantDoc } from '../types';
 import { EatsButton, EatsCard, EatsChip, EatsSkeleton } from './BaseUi';
 
@@ -42,7 +43,12 @@ function toSlug(raw: string): string {
     .slice(0, 60);
 }
 
-export function EatsAdminRestaurants({ lang, user, onOpenDashboard }: EatsAdminRestaurantsProps) {
+export function EatsAdminRestaurants({
+  lang,
+  user,
+  onOpenDashboard,
+  onNotify,
+}: EatsAdminRestaurantsProps) {
   const dict = EATS_COPY[lang];
   const isFr = lang === 'fr';
 
@@ -714,6 +720,8 @@ export function EatsAdminRestaurants({ lang, user, onOpenDashboard }: EatsAdminR
           ))}
         </div>
       )}
+
+      <BusinessApplicationsAdmin lang={lang} onNotify={onNotify} />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { Upload } from 'lucide-react';
+import { Upload, ArrowLeft } from 'lucide-react';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY } from '../dictionary';
 import { db } from '../firebase';
@@ -14,6 +14,8 @@ interface EatsSettingsTabProps {
   restaurant: RestaurantDoc;
   onUpdated: (next: RestaurantDoc) => void;
   onNotify: (msg: string) => void;
+  onBack?: () => void;
+  onSaved?: () => void;
 }
 
 function toLocalDisplay(digits: string): string {
@@ -26,6 +28,8 @@ export function EatsSettingsTab({
   restaurant,
   onUpdated,
   onNotify,
+  onBack,
+  onSaved,
 }: EatsSettingsTabProps) {
   const dict = EATS_COPY[lang];
   const isFr = lang === 'fr';
@@ -82,6 +86,8 @@ export function EatsSettingsTab({
         openNow: 'Restaurant ouvert',
         closedNow: 'Restaurant fermé',
         save: 'Enregistrer',
+        saving: 'Enregistrement…',
+        backToOrders: 'Retour aux commandes',
         saved: 'Paramètres mis à jour.',
       }
     : {
@@ -105,6 +111,8 @@ export function EatsSettingsTab({
         openNow: 'Restaurant open',
         closedNow: 'Restaurant closed',
         save: 'Save settings',
+        saving: 'Saving…',
+        backToOrders: 'Back to orders',
         saved: 'Settings saved.',
       };
 
@@ -198,6 +206,7 @@ export function EatsSettingsTab({
         isOpen,
       });
       onNotify(copy.saved);
+      onSaved?.();
     } catch {
       setErrorMsg(dict.error_generic);
     } finally {
@@ -207,7 +216,19 @@ export function EatsSettingsTab({
 
   return (
     <div className="eats-mtab">
-      <p className="eats-menu-category-title">{copy.title}</p>
+      <div className="eats-admin-header">
+        <p className="eats-menu-category-title">{copy.title}</p>
+        {onBack && (
+          <button
+            type="button"
+            className="eats-admin-toggle-btn"
+            onClick={onBack}
+          >
+            <ArrowLeft size={16} strokeWidth={2.4} aria-hidden="true" />
+            <span>{copy.backToOrders}</span>
+          </button>
+        )}
+      </div>
 
       <form className="eats-checkout-form" onSubmit={handleSave} noValidate>
         <EatsCard variant="sand" className="eats-checkout-card">
@@ -379,8 +400,8 @@ export function EatsSettingsTab({
             </p>
           )}
 
-          <EatsButton type="submit" variant="primary" fullWidth disabled={saving}>
-            {copy.save}
+          <EatsButton type="submit" variant="primary" fullWidth disabled={saving || uploadingCover}>
+            {saving ? copy.saving : copy.save}
           </EatsButton>
         </EatsCard>
       </form>

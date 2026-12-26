@@ -112,6 +112,7 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
         addCatBtn: 'Ajouter',
         renameTitle: 'Renommer la catégorie',
         save: 'Enregistrer',
+        saving: 'Enregistrement…',
         cancel: 'Annuler',
         moveUp: 'Monter',
         moveDown: 'Descendre',
@@ -142,6 +143,8 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
         emptyCats: 'Ajoutez d’abord une catégorie pour créer vos plats.',
         emptyDishes: 'Aucun plat dans cette catégorie.',
         saved: 'Enregistré.',
+        dishUpdated: 'Plat mis à jour.',
+        dishAdded: 'Plat ajouté.',
         badDishName: 'Entrez un nom de plat.',
         badPrice: 'Entrez un prix entier valide.',
         needCategory: 'Choisissez une catégorie.',
@@ -152,6 +155,7 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
         addCatBtn: 'Add',
         renameTitle: 'Rename category',
         save: 'Save',
+        saving: 'Saving…',
         cancel: 'Cancel',
         moveUp: 'Move up',
         moveDown: 'Move down',
@@ -182,6 +186,8 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
         emptyCats: 'Add a category first before adding dishes.',
         emptyDishes: 'No dishes in this category yet.',
         saved: 'Saved.',
+        dishUpdated: 'Dish updated.',
+        dishAdded: 'Dish added.',
         badDishName: 'Enter a dish name.',
         badPrice: 'Enter a valid whole FCFA price.',
         needCategory: 'Choose a category.',
@@ -403,7 +409,7 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
         });
       }
       setDishPanelOpen(false);
-      onNotify(copy.saved);
+      onNotify(editingDish ? copy.dishUpdated : copy.dishAdded);
       await loadMenu();
     } catch {
       setDishError(dict.error_generic);
@@ -645,7 +651,7 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
               disabled={catBusy || !editingCatName.trim()}
               onClick={() => void handleSaveRenameCat()}
             >
-              {copy.save}
+              {catBusy ? copy.saving : copy.save}
             </EatsButton>
             <EatsButton variant="secondary" fullWidth onClick={() => setEditingCat(null)}>
               {copy.cancel}
@@ -837,7 +843,7 @@ export function EatsMenuTab({ lang, restaurant, onNotify }: EatsMenuTabProps) {
               className="dish-save-btn"
               disabled={savingDish || uploadingPhoto}
             >
-              {copy.save}
+              {savingDish ? copy.saving : copy.save}
             </button>
             <button
               type="button"

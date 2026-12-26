@@ -21,10 +21,10 @@ export function Growing({ lang }: GrowingProps) {
           className={`yoyo-container yoyo-growing-inner yoyo-reveal ${sectionReveal.isVisible ? 'is-visible' : ''}`}
         >
           <img
-            src="/yoyo-logo-new.png"
+            src="/yoyo-logo.svg"
             alt="YoYo"
-            width={1447}
-            height={569}
+            width={997}
+            height={454}
             loading="lazy"
             decoding="async"
             className="yoyo-growing-logo"

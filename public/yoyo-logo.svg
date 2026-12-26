@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 144 997 454" width="997" height="454" role="img" aria-label="yoyo">
+<title>yoyo</title>
+<g id="yoyo">
+<path fill="#7CAA14" d="M56 295A23.7 23.7 0 0 1 100 276L163 425L217 275A23.7 23.7 0 0 1 261 294L186 494C166 550 132 578 85 578H75A23 23 0 0 1 75 532H82C109 532 125 517 137 486V481Z"/>
+<path fill="#7CAA14" transform="matrix(-1 0 0 1 802 0)" d="M56 295A23.7 23.7 0 0 1 100 276L163 425L217 275A23.7 23.7 0 0 1 261 294L186 494C166 550 132 578 85 578H75A23 23 0 0 1 75 532H82C109 532 125 517 137 486V481Z"/>
+<g fill="none" stroke="#5B8C00">
+<circle cx="401.5" cy="374" r="95" stroke-width="49"/>
+<circle cx="889.7" cy="374" r="95" stroke-width="49"/>
+<path stroke-width="37" d="M431 283L449.5 266C508 212 580 182.5 657 182.5S804 212 863 266L880.5 284"/>
+</g></g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 144 1013 492" width="1013" height="492" role="img" aria-label="yoyoeats">
+<title>yoyoeats</title>
+<g id="yoyo">
+<path fill="#7CAA14" d="M56 295A23.7 23.7 0 0 1 100 276L163 425L217 275A23.7 23.7 0 0 1 261 294L186 494C166 550 132 578 85 578H75A23 23 0 0 1 75 532H82C109 532 125 517 137 486V481Z"/>
+<path fill="#7CAA14" transform="matrix(-1 0 0 1 802 0)" d="M56 295A23.7 23.7 0 0 1 100 276L163 425L217 275A23.7 23.7 0 0 1 261 294L186 494C166 550 132 578 85 578H75A23 23 0 0 1 75 532H82C109 532 125 517 137 486V481Z"/>
+<g fill="none" stroke="#5B8C00">
+<circle cx="401.5" cy="374" r="95" stroke-width="49"/>
+<circle cx="889.7" cy="374" r="95" stroke-width="49"/>
+<path stroke-width="37" d="M431 283L449.5 266C508 212 580 182.5 657 182.5S804 212 863 266L880.5 284"/>
+</g></g>
+<g id="eats" transform="translate(854 582) scale(0.9)" fill="none" stroke="#2F3B1F" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -14c14 -4 34 -16 32 -28c-2 -12 -18 -10 -22 6c-4 18 2 36 16 36c8 0 14 -6 20 -14M46 -14c14 -14 26 -34 40 -30c-6 -10 -30 -8 -32 20c-2 22 14 28 24 12c6 -12 8 -24 10 -36c-4 18 -8 44 2 48c6 1 10 -6 14 -14M104 -14c10 -16 22 -42 28 -70c-4 30 -14 68 -8 80c6 10 20 2 26 -10m-38 -42l34 -3m4 45M150 -14c10 -10 18 -26 24 -36c0 14 18 22 12 38c-4 14 -22 16 -30 8"/></g>
+</svg>

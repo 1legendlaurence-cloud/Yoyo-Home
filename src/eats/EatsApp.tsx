@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
+import { markFirstBookingForInstallPrompt } from '../pwa/usePWAInstall';
 import type { Lang } from '../yoyo';
 import {
   createCartWithItem,
@@ -180,6 +181,23 @@ export function EatsApp({ lang, onLanguageChange }: EatsAppProps) {
     });
   }, []);
 
+  const handleRemoveCartLine = useCallback((line: CartLine) => {
+    setCart((prev) => {
+      if (!prev) return null;
+      const remaining = prev.items.filter((it) => it.itemId !== line.itemId);
+      if (remaining.length === 0) return null;
+      return { ...prev, items: remaining };
+    });
+  }, []);
+
+  const handleCancelOrder = useCallback(() => {
+    setCart(null);
+    setOrderTokenInUrl(null);
+    setStage('home');
+    setToastMsg(lang === 'fr' ? 'Commande annulée.' : 'Order cancelled.');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [lang]);
+
   const handleApplyDiscount = useCallback(
     (code: DiscountCodeDoc | null, discountAmount: number) => {
       setCart((prev) => {
@@ -214,6 +232,7 @@ export function EatsApp({ lang, onLanguageChange }: EatsAppProps) {
   }, [pendingSwitch]);
 
   const handleOrderPlaced = useCallback((result: PlacedOrderResult) => {
+    markFirstBookingForInstallPrompt();
     setCart(null);
     saveMyOrder({
       token: result.privateToken,
@@ -349,6 +368,8 @@ export function EatsApp({ lang, onLanguageChange }: EatsAppProps) {
           onBack={() => setStage(selectedRestaurant ? 'menu' : 'home')}
           onBackHome={handleGoHome}
           onChangeLineQty={handleChangeCartLineQty}
+          onRemoveLine={handleRemoveCartLine}
+          onCancelOrder={handleCancelOrder}
           onApplyDiscount={handleApplyDiscount}
           onContinue={() => {
             setStage('checkout');
@@ -368,6 +389,7 @@ export function EatsApp({ lang, onLanguageChange }: EatsAppProps) {
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
           onBackHome={handleGoHome}
+          onCancelOrder={handleCancelOrder}
           onOrderPlaced={handleOrderPlaced}
         />
       )}

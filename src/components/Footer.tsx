@@ -1,4 +1,5 @@
 import { Phone } from 'lucide-react';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import {
   COPY,
   type CopyKey,
@@ -121,10 +122,10 @@ export function Footer({ lang, currentPath }: FooterProps) {
           <div className="yoyo-footer-brand-col">
             <a href="/" className="yoyo-brand yoyo-footer-brand" onClick={handleBrandClick} aria-label="YoYo">
               <img
-                src="/yoyo-logo-new.png"
+                src="/yoyo-logo.svg"
                 alt="YoYo"
-                width={1447}
-                height={569}
+                width={997}
+                height={454}
                 loading="lazy"
                 decoding="async"
                 className="yoyo-logo-img yoyo-footer-logo-img"
@@ -144,6 +145,7 @@ export function Footer({ lang, currentPath }: FooterProps) {
             >
               {dict.footer_whatsapp}
             </a>
+            <PWAInstallButton lang={lang} variant="off-white" className="yoyo-footer-pwa-btn" />
           </div>
 
           <nav className="yoyo-footer-menu-col" aria-label={dict.footer_menu_title}>

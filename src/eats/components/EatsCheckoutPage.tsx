@@ -7,7 +7,7 @@ import { EATS_COPY } from '../dictionary';
 import { formatFcfa, normalizeCameroonPhone } from '../format';
 import { placeOrder, PlaceOrderError, type PlacedOrderResult } from '../placeOrder';
 import { EATS_LIMITS, type PaymentMethod } from '../types';
-import { EatsButton, EatsCard, EatsSkeleton } from './BaseUi';
+import { EatsBottomPanel, EatsButton, EatsCard, EatsSkeleton } from './BaseUi';
 
 interface EatsCheckoutPageProps {
   lang: Lang;
@@ -15,6 +15,7 @@ interface EatsCheckoutPageProps {
   onLanguageChange: (nextLang: Lang) => void;
   onBack: () => void;
   onBackHome: () => void;
+  onCancelOrder: () => void;
   onOrderPlaced: (result: PlacedOrderResult) => void;
 }
 
@@ -30,9 +31,11 @@ export function EatsCheckoutPage({
   onLanguageChange,
   onBack,
   onBackHome,
+  onCancelOrder,
   onOrderPlaced,
 }: EatsCheckoutPageProps) {
   const dict = EATS_COPY[lang];
+  const isFr = lang === 'fr';
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -43,7 +46,24 @@ export function EatsCheckoutPage({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [placedOrder, setPlacedOrder] = useState<PlacedOrderResult | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const inFlightRef = useRef(false);
+
+  const cancelCopy = isFr
+    ? {
+        cancelOrder: 'Annuler la commande',
+        cancelTitle: 'Annuler cette commande ?',
+        cancelBody: 'Votre panier sera vidé et vous retournerez à l’accueil.',
+        confirmCancel: 'Oui, annuler',
+        keepOrder: 'Continuer la commande',
+      }
+    : {
+        cancelOrder: 'Cancel order',
+        cancelTitle: 'Cancel this order?',
+        cancelBody: 'Your cart will be cleared and you’ll return to the home screen.',
+        confirmCancel: 'Yes, cancel',
+        keepOrder: 'Keep my order',
+      };
 
   const subtotal = getCartSubtotal(cart);
   const discount = cart?.discountAmount || 0;
@@ -377,14 +397,51 @@ export function EatsCheckoutPage({
                   <EatsSkeleton height="56px" width="100%" className="eats-checkout-btn-skeleton" />
                 </div>
               ) : (
-                <EatsButton type="submit" variant="primary" fullWidth disabled={submitting}>
-                  {dict.checkout_button}
-                </EatsButton>
+                <>
+                  <EatsButton type="submit" variant="primary" fullWidth disabled={submitting}>
+                    {dict.checkout_button}
+                  </EatsButton>
+                  <EatsButton
+                    variant="secondary"
+                    fullWidth
+                    disabled={submitting}
+                    onClick={() => setConfirmCancel(true)}
+                  >
+                    {cancelCopy.cancelOrder}
+                  </EatsButton>
+                </>
               )}
             </form>
           )}
         </main>
       </div>
+
+      <EatsBottomPanel
+        open={confirmCancel}
+        title={cancelCopy.cancelTitle}
+        onClose={() => setConfirmCancel(false)}
+      >
+        <p className="eats-home-empty-text mb-5">{cancelCopy.cancelBody}</p>
+        <div className="eats-sheet-actions">
+          <EatsButton
+            variant="primary"
+            fullWidth
+            onClick={() => {
+              setConfirmCancel(false);
+              onCancelOrder();
+            }}
+          >
+            {cancelCopy.confirmCancel}
+          </EatsButton>
+          <EatsButton
+            variant="secondary"
+            fullWidth
+            onClick={() => setConfirmCancel(false)}
+          >
+            {cancelCopy.keepOrder}
+          </EatsButton>
+        </div>
+      </EatsBottomPanel>
     </div>
   );
 }

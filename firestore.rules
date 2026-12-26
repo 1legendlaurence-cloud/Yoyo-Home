@@ -449,5 +449,1063 @@ service cloud.firestore {
         );
       allow delete: if isAdmin() && isValidToken(token);
     }
+
+    // ---- YoYo Booking Helpers ----
+    function isValidDateStr(value) {
+      return value is string && value.size() == 10 && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTxnId(txnId) {
+      return txnId is string && txnId.size() >= 4 && txnId.size() <= 64 && txnId.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidPhotosList(photos) {
+      return photos is list && photos.size() <= 4 && (
+        photos.size() == 0 ||
+        isValidUrlOrEmpty(photos[0])
+      );
+    }
+
+    function isValidBookingSettings(data) {
+      return data.keys().hasAll([
+          'mtnMomoNumber', 'orangeMoneyNumber', 'commissionBirthdayPct',
+          'commissionChauffeurPct', 'commissionCarPct', 'commissionTicketsPct',
+          'sameDayPayoutFeePct', 'cancellationTermsEn', 'cancellationTermsFr',
+          'isDemo', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'mtnMomoNumber', 'orangeMoneyNumber', 'commissionBirthdayPct',
+          'commissionChauffeurPct', 'commissionCarPct', 'commissionTicketsPct',
+          'ticketHoldMinutes', 'sameDayPayoutFeePct', 'cancellationTermsEn',
+          'cancellationTermsFr', 'isDemo', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.mtnMomoNumber is string && data.mtnMomoNumber.size() <= 60 &&
+        data.orangeMoneyNumber is string && data.orangeMoneyNumber.size() <= 60 &&
+        data.commissionBirthdayPct is int && data.commissionBirthdayPct >= 0 && data.commissionBirthdayPct <= 100 &&
+        data.commissionChauffeurPct is int && data.commissionChauffeurPct >= 0 && data.commissionChauffeurPct <= 100 &&
+        data.commissionCarPct is int && data.commissionCarPct >= 0 && data.commissionCarPct <= 100 &&
+        data.commissionTicketsPct is int && data.commissionTicketsPct >= 0 && data.commissionTicketsPct <= 100 &&
+        (!('ticketHoldMinutes' in data) || (data.ticketHoldMinutes is int && data.ticketHoldMinutes >= 5 && data.ticketHoldMinutes <= 240)) &&
+        data.sameDayPayoutFeePct is int && data.sameDayPayoutFeePct >= 0 && data.sameDayPayoutFeePct <= 100 &&
+        data.cancellationTermsEn is string && data.cancellationTermsEn.size() <= 600 &&
+        data.cancellationTermsFr is string && data.cancellationTermsFr.size() <= 600 &&
+        data.isDemo is bool &&
+        isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookingBusiness(data) {
+      return data.keys().hasAll([
+          'name', 'contactName', 'phone', 'payoutNumber', 'status', 'isSubsidiary',
+          'commissionBirthdayPct', 'commissionChauffeurPct', 'commissionCarPct',
+          'isDemo', 'createdByUid', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'contactName', 'phone', 'payoutNumber', 'status', 'isSubsidiary',
+          'commissionBirthdayPct', 'commissionChauffeurPct', 'commissionCarPct',
+          'commissionTicketsPct', 'isDemo', 'createdByUid', 'updatedByUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.contactName is string && data.contactName.size() <= 100 &&
+        isValidPhone(data.phone) &&
+        isValidOptionalPhone(data.payoutNumber) &&
+        data.status in ['pending', 'approved', 'suspended'] &&
+        data.isSubsidiary is bool &&
+        data.commissionBirthdayPct is int && data.commissionBirthdayPct >= -1 && data.commissionBirthdayPct <= 100 &&
+        data.commissionChauffeurPct is int && data.commissionChauffeurPct >= -1 && data.commissionChauffeurPct <= 100 &&
+        data.commissionCarPct is int && data.commissionCarPct >= -1 && data.commissionCarPct <= 100 &&
+        (!('commissionTicketsPct' in data) || (data.commissionTicketsPct is int && data.commissionTicketsPct >= -1 && data.commissionTicketsPct <= 100)) &&
+        data.isDemo is bool &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookingOffer(data) {
+      return data.keys().hasAll([
+          'businessId', 'businessName', 'businessApproved', 'bookingType', 'status',
+          'title', 'description', 'photos', 'priceFcfa', 'includedText',
+          'experienceYears', 'hoursPerDay', 'extraHourPriceFcfa', 'seats',
+          'depositFcfa', 'conditionsText', 'withDriver', 'isDemo',
+          'createdByUid', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessId', 'businessName', 'businessApproved', 'bookingType', 'status',
+          'title', 'description', 'photos', 'priceFcfa', 'includedText',
+          'experienceYears', 'hoursPerDay', 'extraHourPriceFcfa', 'seats',
+          'depositFcfa', 'conditionsText', 'withDriver', 'isDemo',
+          'createdByUid', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.businessId) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.businessApproved is bool &&
+        data.bookingType in ['birthday', 'chauffeur', 'car'] &&
+        data.status in ['draft', 'approved', 'hidden'] &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+        data.description is string && data.description.size() <= 500 &&
+        isValidPhotosList(data.photos) &&
+        data.priceFcfa is int && data.priceFcfa >= 0 && data.priceFcfa <= 10000000 &&
+        data.includedText is string && data.includedText.size() <= 500 &&
+        data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 80 &&
+        data.hoursPerDay is int && data.hoursPerDay >= 0 && data.hoursPerDay <= 24 &&
+        data.extraHourPriceFcfa is int && data.extraHourPriceFcfa >= 0 && data.extraHourPriceFcfa <= 1000000 &&
+        data.seats is int && data.seats >= 0 && data.seats <= 100 &&
+        data.depositFcfa is int && data.depositFcfa >= 0 && data.depositFcfa <= 10000000 &&
+        data.conditionsText is string && data.conditionsText.size() <= 500 &&
+        data.withDriver is bool &&
+        data.isDemo is bool &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'bookingNumber', 'offerId', 'businessId', 'businessName', 'offerTitle',
+          'bookingType', 'customerName', 'customerPhone', 'customerLang',
+          'startDate', 'endDate', 'startTime', 'days', 'place', 'message',
+          'unitPriceFcfa', 'extraHourPriceFcfa', 'hoursPerDay', 'depositFcfa',
+          'totalFcfa', 'commissionRatePct', 'commissionAmountFcfa',
+          'refundAmountFcfa', 'status', 'txnNumber', 'privateToken', 'isDemo',
+          'acceptedAt', 'paidAt', 'completedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bookingNumber', 'offerId', 'businessId', 'businessName', 'offerTitle',
+          'bookingType', 'customerName', 'customerPhone', 'customerLang',
+          'startDate', 'endDate', 'startTime', 'days', 'place', 'message',
+          'unitPriceFcfa', 'extraHourPriceFcfa', 'hoursPerDay', 'depositFcfa',
+          'totalFcfa', 'commissionRatePct', 'commissionAmountFcfa',
+          'refundAmountFcfa', 'status', 'txnNumber', 'privateToken', 'isDemo',
+          'acceptedAt', 'paidAt', 'completedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.bookingNumber is string && data.bookingNumber.size() >= 4 && data.bookingNumber.size() <= 20 && data.bookingNumber.matches('^[A-Z0-9\\-]+$') &&
+        isValidId(data.offerId) &&
+        isValidId(data.businessId) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.offerTitle is string && data.offerTitle.size() >= 2 && data.offerTitle.size() <= 100 &&
+        data.bookingType in ['birthday', 'chauffeur', 'car'] &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        isValidPhone(data.customerPhone) &&
+        data.customerLang in ['en', 'fr'] &&
+        isValidDateStr(data.startDate) &&
+        isValidDateStr(data.endDate) &&
+        data.endDate >= data.startDate &&
+        data.startTime is string && data.startTime.size() <= 10 &&
+        data.days is int && data.days >= 1 && data.days <= 90 &&
+        data.place is string && data.place.size() <= 240 &&
+        data.message is string && data.message.size() <= 300 &&
+        data.unitPriceFcfa is int && data.unitPriceFcfa >= 0 && data.unitPriceFcfa <= 10000000 &&
+        data.extraHourPriceFcfa is int && data.extraHourPriceFcfa >= 0 && data.extraHourPriceFcfa <= 1000000 &&
+        data.hoursPerDay is int && data.hoursPerDay >= 0 && data.hoursPerDay <= 24 &&
+        data.depositFcfa is int && data.depositFcfa >= 0 && data.depositFcfa <= 10000000 &&
+        data.totalFcfa is int && data.totalFcfa >= 0 && data.totalFcfa == (data.unitPriceFcfa * data.days) &&
+        data.commissionRatePct is int && data.commissionRatePct >= 0 && data.commissionRatePct <= 100 &&
+        data.commissionAmountFcfa is int && data.commissionAmountFcfa >= 0 && data.commissionAmountFcfa <= data.totalFcfa &&
+        data.refundAmountFcfa is int && data.refundAmountFcfa >= 0 && data.refundAmountFcfa <= data.totalFcfa &&
+        data.status in ['requested', 'accepted', 'payment_submitted', 'paid', 'completed', 'declined', 'cancelled', 'refunded', 'expired'] &&
+        data.txnNumber is string && data.txnNumber.size() <= 64 &&
+        isValidToken(data.privateToken) &&
+        data.isDemo is bool &&
+        (data.acceptedAt == null || data.acceptedAt is timestamp) &&
+        (data.paidAt == null || data.paidAt is timestamp) &&
+        (data.completedAt == null || data.completedAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookingToken(data) {
+      return data.keys().hasAll([
+          'bookingId', 'bookingNumber', 'offerId', 'offerTitle', 'bookingType',
+          'customerLang', 'startDate', 'endDate', 'startTime', 'days', 'place',
+          'unitPriceFcfa', 'extraHourPriceFcfa', 'hoursPerDay', 'depositFcfa',
+          'totalFcfa', 'refundAmountFcfa', 'status', 'payMtnNumber',
+          'payOrangeNumber', 'txnNumber', 'acceptedAtMs', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bookingId', 'bookingNumber', 'offerId', 'offerTitle', 'bookingType',
+          'customerLang', 'startDate', 'endDate', 'startTime', 'days', 'place',
+          'unitPriceFcfa', 'extraHourPriceFcfa', 'hoursPerDay', 'depositFcfa',
+          'totalFcfa', 'refundAmountFcfa', 'status', 'payMtnNumber',
+          'payOrangeNumber', 'txnNumber', 'acceptedAtMs', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.bookingId) &&
+        data.bookingNumber is string && data.bookingNumber.size() >= 4 && data.bookingNumber.size() <= 20 && data.bookingNumber.matches('^[A-Z0-9\\-]+$') &&
+        isValidId(data.offerId) &&
+        data.offerTitle is string && data.offerTitle.size() >= 2 && data.offerTitle.size() <= 100 &&
+        data.bookingType in ['birthday', 'chauffeur', 'car'] &&
+        data.customerLang in ['en', 'fr'] &&
+        isValidDateStr(data.startDate) &&
+        isValidDateStr(data.endDate) &&
+        data.endDate >= data.startDate &&
+        data.startTime is string && data.startTime.size() <= 10 &&
+        data.days is int && data.days >= 1 && data.days <= 90 &&
+        data.place is string && data.place.size() <= 240 &&
+        data.unitPriceFcfa is int && data.unitPriceFcfa >= 0 && data.unitPriceFcfa <= 10000000 &&
+        data.extraHourPriceFcfa is int && data.extraHourPriceFcfa >= 0 && data.extraHourPriceFcfa <= 1000000 &&
+        data.hoursPerDay is int && data.hoursPerDay >= 0 && data.hoursPerDay <= 24 &&
+        data.depositFcfa is int && data.depositFcfa >= 0 && data.depositFcfa <= 10000000 &&
+        data.totalFcfa is int && data.totalFcfa >= 0 && data.totalFcfa == (data.unitPriceFcfa * data.days) &&
+        data.refundAmountFcfa is int && data.refundAmountFcfa >= 0 && data.refundAmountFcfa <= data.totalFcfa &&
+        data.status in ['requested', 'accepted', 'payment_submitted', 'paid', 'completed', 'declined', 'cancelled', 'refunded', 'expired'] &&
+        data.payMtnNumber is string && data.payMtnNumber.size() <= 60 &&
+        data.payOrangeNumber is string && data.payOrangeNumber.size() <= 60 &&
+        data.txnNumber is string && data.txnNumber.size() <= 64 &&
+        data.acceptedAtMs is int && data.acceptedAtMs >= 0 &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookingUsedTxn(data, txnId) {
+      return data.keys().hasAll(['bookingId', 'txnNumber', 'createdAt']) &&
+        data.keys().hasOnly(['bookingId', 'txnNumber', 'createdAt']) &&
+        isValidId(data.bookingId) &&
+        data.txnNumber is string && data.txnNumber == txnId && isValidTxnId(data.txnNumber) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidBookingDateLock(data) {
+      return data.keys().hasAll(['offerId', 'dateKey', 'bookingId', 'isActive', 'createdAt']) &&
+        data.keys().hasOnly(['offerId', 'dateKey', 'bookingId', 'isActive', 'createdAt']) &&
+        isValidId(data.offerId) &&
+        isValidDateStr(data.dateKey) &&
+        isValidId(data.bookingId) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidBookingPayout(data) {
+      return data.keys().hasAll([
+          'bookingId', 'bookingNumber', 'businessId', 'businessName', 'bookingType',
+          'isSubsidiary', 'amountPaidFcfa', 'refundAmountFcfa', 'amountKeptFcfa',
+          'commissionRatePct', 'commissionAmountFcfa', 'sameDayRequested',
+          'sameDayFeePct', 'sameDayFeeFcfa', 'amountOwedFcfa', 'dueDate',
+          'status', 'isDemo', 'paidAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bookingId', 'bookingNumber', 'businessId', 'businessName', 'bookingType',
+          'isSubsidiary', 'amountPaidFcfa', 'refundAmountFcfa', 'amountKeptFcfa',
+          'commissionRatePct', 'commissionAmountFcfa', 'sameDayRequested',
+          'sameDayFeePct', 'sameDayFeeFcfa', 'amountOwedFcfa', 'dueDate',
+          'status', 'isDemo', 'paidAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.bookingId) &&
+        data.bookingNumber is string && data.bookingNumber.size() >= 4 && data.bookingNumber.size() <= 20 && data.bookingNumber.matches('^[A-Z0-9\\-]+$') &&
+        isValidId(data.businessId) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.bookingType in ['birthday', 'chauffeur', 'car', 'tickets'] &&
+        data.isSubsidiary is bool &&
+        data.amountPaidFcfa is int && data.amountPaidFcfa >= 0 &&
+        data.refundAmountFcfa is int && data.refundAmountFcfa >= 0 && data.refundAmountFcfa <= data.amountPaidFcfa &&
+        data.amountKeptFcfa is int && data.amountKeptFcfa == (data.amountPaidFcfa - data.refundAmountFcfa) &&
+        data.commissionRatePct is int && data.commissionRatePct >= 0 && data.commissionRatePct <= 100 &&
+        data.commissionAmountFcfa is int && data.commissionAmountFcfa >= 0 && data.commissionAmountFcfa <= data.amountKeptFcfa &&
+        data.sameDayRequested is bool &&
+        data.sameDayFeePct is int && data.sameDayFeePct >= 0 && data.sameDayFeePct <= 100 &&
+        data.sameDayFeeFcfa is int && data.sameDayFeeFcfa >= 0 &&
+        data.amountOwedFcfa is int && data.amountOwedFcfa >= 0 &&
+        isValidDateStr(data.dueDate) &&
+        data.status in ['unpaid', 'paid'] &&
+        data.isDemo is bool &&
+        (data.paidAt == null || data.paidAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- YoYo Booking Settings (Admin Only) ----
+    match /bookingSettings/{settingId} {
+      allow get: if isAdmin() && isValidId(settingId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(settingId) && isValidBookingSettings(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidBookingSettings(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'mtnMomoNumber', 'orangeMoneyNumber', 'commissionBirthdayPct',
+          'commissionChauffeurPct', 'commissionCarPct', 'commissionTicketsPct',
+          'ticketHoldMinutes', 'sameDayPayoutFeePct', 'cancellationTermsEn',
+          'cancellationTermsFr', 'isDemo', 'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // ---- YoYo Booking Businesses (Admin Only / PII Isolated) ----
+    match /bookingBusinesses/{businessId} {
+      allow get: if isAdmin() && isValidId(businessId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(businessId) && isValidBookingBusiness(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(businessId) && isValidBookingBusiness(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'contactName', 'phone', 'payoutNumber', 'status', 'isSubsidiary',
+          'commissionBirthdayPct', 'commissionChauffeurPct', 'commissionCarPct',
+          'commissionTicketsPct', 'isDemo', 'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(businessId);
+    }
+
+    // ---- YoYo Booking Offers (Public Approved Only) ----
+    match /bookingOffers/{offerId} {
+      allow get: if isValidId(offerId) && ((existing().status == 'approved' && existing().businessApproved == true) || isAdmin());
+      allow list: if (existing().status == 'approved' && existing().businessApproved == true) || isAdmin();
+      allow create: if isAdmin() && isValidId(offerId) && isValidBookingOffer(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(offerId) && isValidBookingOffer(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessId', 'businessName', 'businessApproved', 'bookingType', 'status',
+          'title', 'description', 'photos', 'priceFcfa', 'includedText',
+          'experienceYears', 'hoursPerDay', 'extraHourPriceFcfa', 'seats',
+          'depositFcfa', 'conditionsText', 'withDriver', 'isDemo',
+          'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(offerId);
+    }
+
+    // ---- YoYo Bookings (Admin Read/Update; Public Validated Create) ----
+    match /bookings/{bookingId} {
+      allow get: if isAdmin() && isValidId(bookingId);
+      allow list: if isAdmin();
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().status == 'requested' &&
+        incoming().refundAmountFcfa == 0 &&
+        incoming().txnNumber == '' &&
+        incoming().commissionRatePct == 0 &&
+        incoming().commissionAmountFcfa == 0 &&
+        incoming().acceptedAt == null &&
+        incoming().paidAt == null &&
+        incoming().completedAt == null &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        get(/databases/$(database)/documents/bookingOffers/$(incoming().offerId)).data.status == 'approved' &&
+        get(/databases/$(database)/documents/bookingOffers/$(incoming().offerId)).data.businessApproved == true &&
+        incoming().businessId == get(/databases/$(database)/documents/bookingOffers/$(incoming().offerId)).data.businessId &&
+        incoming().bookingType == get(/databases/$(database)/documents/bookingOffers/$(incoming().offerId)).data.bookingType &&
+        incoming().unitPriceFcfa == get(/databases/$(database)/documents/bookingOffers/$(incoming().offerId)).data.priceFcfa &&
+        incoming().totalFcfa == get(/databases/$(database)/documents/bookingOffers/$(incoming().offerId)).data.priceFcfa * incoming().days &&
+        (incoming().bookingType != 'birthday' || (incoming().days == 1 && incoming().startDate == incoming().endDate)) &&
+        existsAfter(/databases/$(database)/documents/bookingTokens/$(incoming().privateToken));
+      allow update: if isAdmin() && isValidId(bookingId) && isValidBooking(incoming()) &&
+        incoming().bookingNumber == existing().bookingNumber &&
+        incoming().offerId == existing().offerId &&
+        incoming().privateToken == existing().privateToken &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'txnNumber', 'commissionRatePct', 'commissionAmountFcfa',
+          'refundAmountFcfa', 'acceptedAt', 'paidAt', 'completedAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // ---- YoYo Booking Tokens (No PII, No List) ----
+    match /bookingTokens/{token} {
+      allow get: if isValidToken(token);
+      allow list: if false;
+      allow create: if isValidToken(token) &&
+        isValidBookingToken(incoming()) &&
+        incoming().status == 'requested' &&
+        incoming().refundAmountFcfa == 0 &&
+        incoming().payMtnNumber == '' &&
+        incoming().payOrangeNumber == '' &&
+        incoming().txnNumber == '' &&
+        incoming().acceptedAtMs == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)) &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.privateToken == token &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.bookingNumber == incoming().bookingNumber &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.offerId == incoming().offerId &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.totalFcfa == incoming().totalFcfa &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.days == incoming().days;
+      allow update: if isValidToken(token) &&
+        isValidBookingToken(incoming()) &&
+        incoming().bookingId == existing().bookingId &&
+        incoming().bookingNumber == existing().bookingNumber &&
+        incoming().offerId == existing().offerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'refundAmountFcfa', 'payMtnNumber', 'payOrangeNumber',
+            'txnNumber', 'acceptedAtMs', 'updatedAt'
+          ])) ||
+          (existing().status == 'accepted' &&
+            existing().txnNumber == '' &&
+            incoming().status == 'payment_submitted' &&
+            isValidTxnId(incoming().txnNumber) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['txnNumber', 'status', 'updatedAt']) &&
+            existsAfter(/databases/$(database)/documents/bookingUsedTxns/$(incoming().txnNumber)) &&
+            getAfter(/databases/$(database)/documents/bookingUsedTxns/$(incoming().txnNumber)).data.bookingId == existing().bookingId)
+        );
+      allow delete: if isAdmin() && isValidToken(token);
+    }
+
+    // ---- YoYo Booking Used Transaction IDs (Write-Once Anti-Reuse) ----
+    match /bookingUsedTxns/{txnId} {
+      allow get: if isAdmin() && isValidTxnId(txnId);
+      allow list: if isAdmin();
+      allow create: if isValidTxnId(txnId) &&
+        isValidBookingUsedTxn(incoming(), txnId) &&
+        !exists(/databases/$(database)/documents/bookingUsedTxns/$(txnId)) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidTxnId(txnId);
+    }
+
+    // ---- YoYo Booking Date Locks ----
+    match /bookingDateLocks/{lockId} {
+      allow get: if isValidId(lockId);
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isAdmin() && isValidId(lockId) &&
+        isValidBookingDateLock(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(lockId) &&
+        isValidBookingDateLock(incoming()) &&
+        incoming().offerId == existing().offerId &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['bookingId', 'isActive']);
+      allow delete: if isAdmin() && isValidId(lockId);
+    }
+
+    // ---- YoYo Booking Payouts (Admin Only) ----
+    match /bookingPayouts/{payoutId} {
+      allow get: if isAdmin() && isValidId(payoutId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(payoutId) &&
+        isValidBookingPayout(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(payoutId) &&
+        isValidBookingPayout(incoming()) &&
+        incoming().bookingId == existing().bookingId &&
+        incoming().bookingNumber == existing().bookingNumber &&
+        incoming().businessId == existing().businessId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'refundAmountFcfa', 'amountKeptFcfa', 'commissionRatePct',
+          'commissionAmountFcfa', 'sameDayRequested', 'sameDayFeePct',
+          'sameDayFeeFcfa', 'amountOwedFcfa', 'dueDate', 'status',
+          'paidAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(payoutId);
+    }
+
+    // ---- YoYo Events Helpers ----
+    function isValidTicketCode(code) {
+      return code is string && code.size() == 10 && code.matches('^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$');
+    }
+
+    function isValidOptionalId(id) {
+      return id is string && id.size() <= 128 && (id == '' || id.matches('^[a-zA-Z0-9_\\-]+$'));
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll([
+          'businessId', 'businessName', 'businessApproved', 'title', 'description',
+          'photoUrl', 'venue', 'startsAt', 'salesCloseAt', 'lowestPriceFcfa',
+          'status', 'totalSoldCount', 'totalEnteredCount', 'isDemo',
+          'createdByUid', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessId', 'businessName', 'businessApproved', 'title', 'description',
+          'photoUrl', 'venue', 'startsAt', 'salesCloseAt', 'lowestPriceFcfa',
+          'status', 'totalSoldCount', 'totalEnteredCount', 'isDemo',
+          'createdByUid', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.businessId) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.businessApproved is bool &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+        data.description is string && data.description.size() <= 1000 &&
+        isValidUrlOrEmpty(data.photoUrl) &&
+        data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 160 &&
+        data.startsAt is timestamp &&
+        data.salesCloseAt is timestamp &&
+        data.lowestPriceFcfa is int && data.lowestPriceFcfa >= 0 && data.lowestPriceFcfa <= 10000000 &&
+        data.status in ['draft', 'approved', 'completed', 'cancelled'] &&
+        data.totalSoldCount is int && data.totalSoldCount >= 0 && data.totalSoldCount <= 1000000 &&
+        data.totalEnteredCount is int && data.totalEnteredCount >= 0 && data.totalEnteredCount <= data.totalSoldCount &&
+        data.isDemo is bool &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventTicketType(data, eventId) {
+      return data.keys().hasAll([
+          'eventId', 'name', 'priceFcfa', 'totalQty', 'heldQty', 'soldQty',
+          'maxPerOrder', 'sortOrder', 'lastHoldId', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'eventId', 'name', 'priceFcfa', 'totalQty', 'heldQty', 'soldQty',
+          'maxPerOrder', 'sortOrder', 'lastHoldId', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.eventId is string && data.eventId == eventId && isValidId(data.eventId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.priceFcfa is int && data.priceFcfa >= 0 && data.priceFcfa <= 10000000 &&
+        data.totalQty is int && data.totalQty >= 0 && data.totalQty <= 100000 &&
+        data.heldQty is int && data.heldQty >= 0 && data.heldQty <= data.totalQty &&
+        data.soldQty is int && data.soldQty >= 0 && data.soldQty <= data.totalQty &&
+        (data.heldQty + data.soldQty) <= data.totalQty &&
+        data.maxPerOrder is int && data.maxPerOrder >= 1 && data.maxPerOrder <= 10 &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        isValidOptionalId(data.lastHoldId) &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventHold(data) {
+      return data.keys().hasAll([
+          'orderId', 'eventId', 'ticketTypeId', 'qty', 'holdEndsAt',
+          'status', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId', 'eventId', 'ticketTypeId', 'qty', 'holdEndsAt',
+          'status', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.orderId) &&
+        isValidId(data.eventId) &&
+        isValidId(data.ticketTypeId) &&
+        data.qty is int && data.qty >= 1 && data.qty <= 10 &&
+        data.holdEndsAt is timestamp &&
+        data.status in ['held', 'released'] &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventOrderItemsShape(items) {
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 5 &&
+        items[0] is map &&
+        items[0].keys().hasAll(['ticketTypeId', 'name', 'priceFcfa', 'quantity']) &&
+        items[0].keys().hasOnly(['ticketTypeId', 'name', 'priceFcfa', 'quantity']) &&
+        isValidId(items[0].ticketTypeId) &&
+        items[0].name is string && items[0].name.size() >= 1 && items[0].name.size() <= 80 &&
+        items[0].priceFcfa is int && items[0].priceFcfa >= 0 && items[0].priceFcfa <= 10000000 &&
+        items[0].quantity is int && items[0].quantity >= 1 && items[0].quantity <= 10;
+    }
+
+    function isValidTicketLinePrice(eventId, item) {
+      return item is map &&
+        item.keys().hasAll(['ticketTypeId', 'name', 'priceFcfa', 'quantity']) &&
+        item.keys().hasOnly(['ticketTypeId', 'name', 'priceFcfa', 'quantity']) &&
+        isValidId(item.ticketTypeId) &&
+        item.name is string && item.name.size() >= 1 && item.name.size() <= 80 &&
+        item.priceFcfa is int && item.priceFcfa >= 0 && item.priceFcfa <= 10000000 &&
+        item.quantity is int && item.quantity >= 1 && item.quantity <= 10 &&
+        item.priceFcfa == get(/databases/$(database)/documents/events/$(eventId)/ticketTypes/$(item.ticketTypeId)).data.priceFcfa &&
+        item.quantity <= get(/databases/$(database)/documents/events/$(eventId)/ticketTypes/$(item.ticketTypeId)).data.maxPerOrder;
+    }
+
+    function isValidEventOrderMath(eventId, items, totalQty, totalFcfa) {
+      return (items.size() == 1 &&
+          isValidTicketLinePrice(eventId, items[0]) &&
+          totalQty == items[0].quantity &&
+          totalFcfa == items[0].priceFcfa * items[0].quantity) ||
+        (items.size() == 2 &&
+          isValidTicketLinePrice(eventId, items[0]) &&
+          isValidTicketLinePrice(eventId, items[1]) &&
+          items[0].ticketTypeId != items[1].ticketTypeId &&
+          totalQty == items[0].quantity + items[1].quantity &&
+          totalFcfa == items[0].priceFcfa * items[0].quantity + items[1].priceFcfa * items[1].quantity) ||
+        (items.size() == 3 &&
+          isValidTicketLinePrice(eventId, items[0]) &&
+          isValidTicketLinePrice(eventId, items[1]) &&
+          isValidTicketLinePrice(eventId, items[2]) &&
+          items[0].ticketTypeId != items[1].ticketTypeId &&
+          items[0].ticketTypeId != items[2].ticketTypeId &&
+          items[1].ticketTypeId != items[2].ticketTypeId &&
+          totalQty == items[0].quantity + items[1].quantity + items[2].quantity &&
+          totalFcfa == items[0].priceFcfa * items[0].quantity + items[1].priceFcfa * items[1].quantity + items[2].priceFcfa * items[2].quantity) ||
+        (items.size() == 4 &&
+          isValidTicketLinePrice(eventId, items[0]) &&
+          isValidTicketLinePrice(eventId, items[1]) &&
+          isValidTicketLinePrice(eventId, items[2]) &&
+          isValidTicketLinePrice(eventId, items[3]) &&
+          items[0].ticketTypeId != items[1].ticketTypeId &&
+          items[0].ticketTypeId != items[2].ticketTypeId &&
+          items[0].ticketTypeId != items[3].ticketTypeId &&
+          items[1].ticketTypeId != items[2].ticketTypeId &&
+          items[1].ticketTypeId != items[3].ticketTypeId &&
+          items[2].ticketTypeId != items[3].ticketTypeId &&
+          totalQty == items[0].quantity + items[1].quantity + items[2].quantity + items[3].quantity &&
+          totalFcfa == items[0].priceFcfa * items[0].quantity + items[1].priceFcfa * items[1].quantity + items[2].priceFcfa * items[2].quantity + items[3].priceFcfa * items[3].quantity) ||
+        (items.size() == 5 &&
+          isValidTicketLinePrice(eventId, items[0]) &&
+          isValidTicketLinePrice(eventId, items[1]) &&
+          isValidTicketLinePrice(eventId, items[2]) &&
+          isValidTicketLinePrice(eventId, items[3]) &&
+          isValidTicketLinePrice(eventId, items[4]) &&
+          items[0].ticketTypeId != items[1].ticketTypeId &&
+          items[0].ticketTypeId != items[2].ticketTypeId &&
+          items[0].ticketTypeId != items[3].ticketTypeId &&
+          items[0].ticketTypeId != items[4].ticketTypeId &&
+          items[1].ticketTypeId != items[2].ticketTypeId &&
+          items[1].ticketTypeId != items[3].ticketTypeId &&
+          items[1].ticketTypeId != items[4].ticketTypeId &&
+          items[2].ticketTypeId != items[3].ticketTypeId &&
+          items[2].ticketTypeId != items[4].ticketTypeId &&
+          items[3].ticketTypeId != items[4].ticketTypeId &&
+          totalQty == items[0].quantity + items[1].quantity + items[2].quantity + items[3].quantity + items[4].quantity &&
+          totalFcfa == items[0].priceFcfa * items[0].quantity + items[1].priceFcfa * items[1].quantity + items[2].priceFcfa * items[2].quantity + items[3].priceFcfa * items[3].quantity + items[4].priceFcfa * items[4].quantity);
+    }
+
+    function isValidEventOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'eventId', 'eventTitle', 'eventVenue', 'eventStartsAt',
+          'businessId', 'businessName', 'customerName', 'customerPhone',
+          'customerLang', 'items', 'totalQty', 'totalFcfa',
+          'commissionRatePct', 'commissionAmountFcfa', 'refundAmountFcfa',
+          'status', 'holdEndsAt', 'txnNumber', 'privateToken', 'isDemo',
+          'paidAt', 'cancelledAt', 'refundedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderNumber', 'eventId', 'eventTitle', 'eventVenue', 'eventStartsAt',
+          'businessId', 'businessName', 'customerName', 'customerPhone',
+          'customerLang', 'items', 'totalQty', 'totalFcfa',
+          'commissionRatePct', 'commissionAmountFcfa', 'refundAmountFcfa',
+          'status', 'holdEndsAt', 'txnNumber', 'privateToken', 'isDemo',
+          'paidAt', 'cancelledAt', 'refundedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 20 && data.orderNumber.matches('^[A-Z0-9\\-]+$') &&
+        isValidId(data.eventId) &&
+        data.eventTitle is string && data.eventTitle.size() >= 2 && data.eventTitle.size() <= 100 &&
+        data.eventVenue is string && data.eventVenue.size() >= 2 && data.eventVenue.size() <= 160 &&
+        data.eventStartsAt is timestamp &&
+        isValidId(data.businessId) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        isValidPhone(data.customerPhone) &&
+        data.customerLang in ['en', 'fr'] &&
+        isValidEventOrderItemsShape(data.items) &&
+        data.totalQty is int && data.totalQty >= 1 && data.totalQty <= 10 &&
+        data.totalFcfa is int && data.totalFcfa >= 0 && data.totalFcfa <= 10000000 &&
+        data.commissionRatePct is int && data.commissionRatePct >= 0 && data.commissionRatePct <= 100 &&
+        data.commissionAmountFcfa is int && data.commissionAmountFcfa >= 0 && data.commissionAmountFcfa <= data.totalFcfa &&
+        data.refundAmountFcfa is int && data.refundAmountFcfa >= 0 && data.refundAmountFcfa <= data.totalFcfa &&
+        data.status in ['held', 'payment_submitted', 'paid', 'cancelled', 'refunded', 'expired'] &&
+        data.holdEndsAt is timestamp &&
+        data.txnNumber is string && data.txnNumber.size() <= 64 &&
+        isValidToken(data.privateToken) &&
+        data.isDemo is bool &&
+        (data.paidAt == null || data.paidAt is timestamp) &&
+        (data.cancelledAt == null || data.cancelledAt is timestamp) &&
+        (data.refundedAt == null || data.refundedAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventOrderToken(data) {
+      return data.keys().hasAll([
+          'orderId', 'orderNumber', 'eventId', 'eventTitle', 'eventVenue',
+          'eventStartsAt', 'customerLang', 'items', 'totalQty', 'totalFcfa',
+          'refundAmountFcfa', 'status', 'holdEndsAt', 'holdMinutes',
+          'payMtnNumber', 'payOrangeNumber', 'txnNumber', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId', 'orderNumber', 'eventId', 'eventTitle', 'eventVenue',
+          'eventStartsAt', 'customerLang', 'items', 'totalQty', 'totalFcfa',
+          'refundAmountFcfa', 'status', 'holdEndsAt', 'holdMinutes',
+          'payMtnNumber', 'payOrangeNumber', 'txnNumber', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.orderId) &&
+        data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 20 && data.orderNumber.matches('^[A-Z0-9\\-]+$') &&
+        isValidId(data.eventId) &&
+        data.eventTitle is string && data.eventTitle.size() >= 2 && data.eventTitle.size() <= 100 &&
+        data.eventVenue is string && data.eventVenue.size() >= 2 && data.eventVenue.size() <= 160 &&
+        data.eventStartsAt is timestamp &&
+        data.customerLang in ['en', 'fr'] &&
+        isValidEventOrderItemsShape(data.items) &&
+        data.totalQty is int && data.totalQty >= 1 && data.totalQty <= 10 &&
+        data.totalFcfa is int && data.totalFcfa >= 0 && data.totalFcfa <= 10000000 &&
+        data.refundAmountFcfa is int && data.refundAmountFcfa >= 0 && data.refundAmountFcfa <= data.totalFcfa &&
+        data.status in ['held', 'payment_submitted', 'paid', 'cancelled', 'refunded', 'expired'] &&
+        data.holdEndsAt is timestamp &&
+        data.holdMinutes is int && data.holdMinutes >= 5 && data.holdMinutes <= 240 &&
+        data.payMtnNumber is string && data.payMtnNumber.size() <= 60 &&
+        data.payOrangeNumber is string && data.payOrangeNumber.size() <= 60 &&
+        data.txnNumber is string && data.txnNumber.size() <= 64 &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventTicket(data, ticketCode) {
+      return data.keys().hasAll([
+          'ticketCode', 'orderId', 'orderToken', 'eventId', 'eventTitle',
+          'eventVenue', 'eventStartsAt', 'ticketTypeId', 'ticketTypeName',
+          'holderName', 'holderPhone', 'status', 'usedAt', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ticketCode', 'orderId', 'orderToken', 'eventId', 'eventTitle',
+          'eventVenue', 'eventStartsAt', 'ticketTypeId', 'ticketTypeName',
+          'holderName', 'holderPhone', 'status', 'usedAt', 'isDemo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidTicketCode(data.ticketCode) &&
+        data.ticketCode == ticketCode &&
+        isValidId(data.orderId) &&
+        isValidToken(data.orderToken) &&
+        isValidId(data.eventId) &&
+        data.eventTitle is string && data.eventTitle.size() >= 2 && data.eventTitle.size() <= 100 &&
+        data.eventVenue is string && data.eventVenue.size() >= 2 && data.eventVenue.size() <= 160 &&
+        data.eventStartsAt is timestamp &&
+        isValidId(data.ticketTypeId) &&
+        data.ticketTypeName is string && data.ticketTypeName.size() >= 1 && data.ticketTypeName.size() <= 80 &&
+        data.holderName is string && data.holderName.size() >= 2 && data.holderName.size() <= 100 &&
+        isValidPhone(data.holderPhone) &&
+        data.status in ['valid', 'used', 'void'] &&
+        (data.usedAt == null || data.usedAt is timestamp) &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventIssuedTicket(data, ticketCode) {
+      return data.keys().hasAll([
+          'ticketCode', 'orderId', 'eventId', 'eventTitle', 'eventVenue',
+          'eventStartsAt', 'ticketTypeId', 'ticketTypeName', 'holderName',
+          'status', 'usedAt', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ticketCode', 'orderId', 'eventId', 'eventTitle', 'eventVenue',
+          'eventStartsAt', 'ticketTypeId', 'ticketTypeName', 'holderName',
+          'status', 'usedAt', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTicketCode(data.ticketCode) &&
+        data.ticketCode == ticketCode &&
+        isValidId(data.orderId) &&
+        isValidId(data.eventId) &&
+        data.eventTitle is string && data.eventTitle.size() >= 2 && data.eventTitle.size() <= 100 &&
+        data.eventVenue is string && data.eventVenue.size() >= 2 && data.eventVenue.size() <= 160 &&
+        data.eventStartsAt is timestamp &&
+        isValidId(data.ticketTypeId) &&
+        data.ticketTypeName is string && data.ticketTypeName.size() >= 1 && data.ticketTypeName.size() <= 80 &&
+        data.holderName is string && data.holderName.size() >= 2 && data.holderName.size() <= 100 &&
+        data.status in ['valid', 'used', 'void'] &&
+        (data.usedAt == null || data.usedAt is timestamp) &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- YoYo Events (Public Approved Only) ----
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && ((existing().status == 'approved' && existing().businessApproved == true) || isAdmin());
+      allow list: if (existing().status == 'approved' && existing().businessApproved == true) || isAdmin();
+      allow create: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessId', 'businessName', 'businessApproved', 'title', 'description',
+          'photoUrl', 'venue', 'startsAt', 'salesCloseAt', 'lowestPriceFcfa',
+          'status', 'totalSoldCount', 'totalEnteredCount', 'isDemo',
+          'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(eventId);
+
+      // ---- Event Ticket Types (Atomic Stock Counters) ----
+      match /ticketTypes/{ticketTypeId} {
+        allow get: if isValidId(eventId) && isValidId(ticketTypeId) && (
+          isAdmin() ||
+          (get(/databases/$(database)/documents/events/$(eventId)).data.status == 'approved' &&
+            get(/databases/$(database)/documents/events/$(eventId)).data.businessApproved == true)
+        );
+        allow list: if isAdmin() || (
+          get(/databases/$(database)/documents/events/$(eventId)).data.status == 'approved' &&
+          get(/databases/$(database)/documents/events/$(eventId)).data.businessApproved == true
+        );
+        allow create: if isAdmin() && isValidId(eventId) && isValidId(ticketTypeId) &&
+          isValidEventTicketType(incoming(), eventId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/events/$(eventId));
+        allow update: if isValidId(eventId) && isValidId(ticketTypeId) &&
+          isValidEventTicketType(incoming(), eventId) &&
+          incoming().eventId == existing().eventId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (
+              // Action 1: Customer reserves tickets atomically with a new eventHolds doc
+              incoming().diff(existing()).affectedKeys().hasOnly(['heldQty', 'lastHoldId', 'updatedAt']) &&
+              isValidId(incoming().lastHoldId) &&
+              incoming().heldQty > existing().heldQty &&
+              (incoming().heldQty - existing().heldQty) <= existing().maxPerOrder &&
+              (incoming().heldQty + existing().soldQty) <= existing().totalQty &&
+              get(/databases/$(database)/documents/events/$(eventId)).data.status == 'approved' &&
+              get(/databases/$(database)/documents/events/$(eventId)).data.businessApproved == true &&
+              request.time < get(/databases/$(database)/documents/events/$(eventId)).data.salesCloseAt &&
+              !exists(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)) &&
+              getAfter(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.status == 'held' &&
+              getAfter(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.eventId == eventId &&
+              getAfter(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.ticketTypeId == ticketTypeId &&
+              getAfter(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.qty == (incoming().heldQty - existing().heldQty)
+            ) ||
+            (
+              // Action 2: Safe release of an expired hold returning stock to available pool
+              incoming().diff(existing()).affectedKeys().hasOnly(['heldQty', 'lastHoldId', 'updatedAt']) &&
+              isValidId(incoming().lastHoldId) &&
+              incoming().heldQty < existing().heldQty &&
+              incoming().heldQty >= 0 &&
+              get(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.status == 'held' &&
+              get(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.holdEndsAt <= request.time &&
+              get(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.eventId == eventId &&
+              get(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.ticketTypeId == ticketTypeId &&
+              getAfter(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.status == 'released' &&
+              (existing().heldQty - incoming().heldQty) == get(/databases/$(database)/documents/eventHolds/$(incoming().lastHoldId)).data.qty
+            )
+          );
+        allow delete: if isAdmin() && isValidId(eventId) && isValidId(ticketTypeId);
+      }
+    }
+
+    // ---- YoYo Events Hold Locks (Zero PII) ----
+    match /eventHolds/{holdId} {
+      allow get: if isValidId(holdId);
+      allow list: if existing().status == 'held' || isAdmin();
+      allow create: if isValidId(holdId) && isValidEventHold(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            incoming().status == 'held' &&
+            incoming().holdEndsAt >= request.time + duration.value(5, 'm') &&
+            incoming().holdEndsAt <= request.time + duration.value(240, 'm') &&
+            getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.eventId == incoming().eventId &&
+            getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.status == 'held' &&
+            incoming().qty <= getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.totalQty &&
+            incoming().isDemo == getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.isDemo
+          )
+        );
+      allow update: if isValidId(holdId) && isValidEventHold(incoming()) &&
+        incoming().orderId == existing().orderId &&
+        incoming().eventId == existing().eventId &&
+        incoming().ticketTypeId == existing().ticketTypeId &&
+        incoming().qty == existing().qty &&
+        incoming().holdEndsAt == existing().holdEndsAt &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (existing().status == 'held' &&
+            existing().holdEndsAt <= request.time &&
+            incoming().status == 'released' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            getAfter(/databases/$(database)/documents/events/$(existing().eventId)/ticketTypes/$(existing().ticketTypeId)).data.lastHoldId == holdId)
+        );
+      allow delete: if isAdmin() && isValidId(holdId);
+    }
+
+    // ---- YoYo Events Ticket Orders (Admin Read/Update; Public Validated Create) ----
+    match /eventOrders/{orderId} {
+      allow get: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) && isValidEventOrder(incoming()) &&
+        incoming().status == 'held' &&
+        incoming().commissionRatePct == 0 &&
+        incoming().commissionAmountFcfa == 0 &&
+        incoming().refundAmountFcfa == 0 &&
+        incoming().txnNumber == '' &&
+        incoming().paidAt == null &&
+        incoming().cancelledAt == null &&
+        incoming().refundedAt == null &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().holdEndsAt >= request.time + duration.value(5, 'm') &&
+        incoming().holdEndsAt <= request.time + duration.value(240, 'm') &&
+        get(/databases/$(database)/documents/events/$(incoming().eventId)).data.status == 'approved' &&
+        get(/databases/$(database)/documents/events/$(incoming().eventId)).data.businessApproved == true &&
+        request.time < get(/databases/$(database)/documents/events/$(incoming().eventId)).data.salesCloseAt &&
+        incoming().businessId == get(/databases/$(database)/documents/events/$(incoming().eventId)).data.businessId &&
+        incoming().businessName == get(/databases/$(database)/documents/events/$(incoming().eventId)).data.businessName &&
+        incoming().eventTitle == get(/databases/$(database)/documents/events/$(incoming().eventId)).data.title &&
+        incoming().eventVenue == get(/databases/$(database)/documents/events/$(incoming().eventId)).data.venue &&
+        incoming().eventStartsAt == get(/databases/$(database)/documents/events/$(incoming().eventId)).data.startsAt &&
+        incoming().isDemo == get(/databases/$(database)/documents/events/$(incoming().eventId)).data.isDemo &&
+        isValidEventOrderMath(incoming().eventId, incoming().items, incoming().totalQty, incoming().totalFcfa) &&
+        existsAfter(/databases/$(database)/documents/eventOrderTokens/$(incoming().privateToken));
+      allow update: if isAdmin() && isValidId(orderId) && isValidEventOrder(incoming()) &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().eventId == existing().eventId &&
+        incoming().privateToken == existing().privateToken &&
+        incoming().totalFcfa == existing().totalFcfa &&
+        incoming().totalQty == existing().totalQty &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'txnNumber', 'commissionRatePct', 'commissionAmountFcfa',
+          'refundAmountFcfa', 'paidAt', 'cancelledAt', 'refundedAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // ---- YoYo Events Private Order Tokens (No PII, No List) ----
+    match /eventOrderTokens/{token} {
+      allow get: if isValidToken(token);
+      allow list: if false;
+      allow create: if isValidToken(token) && isValidEventOrderToken(incoming()) &&
+        incoming().status == 'held' &&
+        incoming().refundAmountFcfa == 0 &&
+        incoming().payMtnNumber == '' &&
+        incoming().payOrangeNumber == '' &&
+        incoming().txnNumber == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.privateToken == token &&
+        getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.orderNumber == incoming().orderNumber &&
+        getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.eventId == incoming().eventId &&
+        getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.totalQty == incoming().totalQty &&
+        getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.totalFcfa == incoming().totalFcfa &&
+        getAfter(/databases/$(database)/documents/eventOrders/$(incoming().orderId)).data.isDemo == incoming().isDemo;
+      allow update: if isValidToken(token) && isValidEventOrderToken(incoming()) &&
+        incoming().orderId == existing().orderId &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().eventId == existing().eventId &&
+        incoming().totalQty == existing().totalQty &&
+        incoming().totalFcfa == existing().totalFcfa &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'refundAmountFcfa', 'payMtnNumber', 'payOrangeNumber',
+            'txnNumber', 'updatedAt'
+          ])) ||
+          (existing().status == 'held' &&
+            existing().txnNumber == '' &&
+            request.time < existing().holdEndsAt &&
+            incoming().status == 'payment_submitted' &&
+            isValidTxnId(incoming().txnNumber) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['txnNumber', 'status', 'updatedAt']) &&
+            existsAfter(/databases/$(database)/documents/bookingUsedTxns/$(incoming().txnNumber)) &&
+            getAfter(/databases/$(database)/documents/bookingUsedTxns/$(incoming().txnNumber)).data.bookingId == existing().orderId)
+        );
+      allow delete: if isAdmin() && isValidToken(token);
+
+      // ---- Non-PII Issued Tickets (Readable only via private token once paid/cancelled/refunded) ----
+      match /issuedTickets/{ticketCode} {
+        allow get: if isValidToken(token) && isValidTicketCode(ticketCode) && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/eventOrderTokens/$(token)).data.status in ['paid', 'cancelled', 'refunded']
+        );
+        allow list: if isAdmin() || (
+          isValidToken(token) &&
+          get(/databases/$(database)/documents/eventOrderTokens/$(token)).data.status in ['paid', 'cancelled', 'refunded']
+        );
+        allow create: if isAdmin() && isValidToken(token) && isValidTicketCode(ticketCode) &&
+          isValidEventIssuedTicket(incoming(), ticketCode) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidToken(token) && isValidTicketCode(ticketCode) &&
+          isValidEventIssuedTicket(incoming(), ticketCode) &&
+          incoming().ticketCode == existing().ticketCode &&
+          incoming().orderId == existing().orderId &&
+          incoming().eventId == existing().eventId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'usedAt', 'updatedAt']);
+        allow delete: if isAdmin() && isValidToken(token) && isValidTicketCode(ticketCode);
+      }
+    }
+
+    // ---- YoYo Events Master Tickets (Strictly Admin Only) ----
+    match /eventTickets/{ticketCode} {
+      allow get: if isAdmin() && isValidTicketCode(ticketCode);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidTicketCode(ticketCode) &&
+        isValidEventTicket(incoming(), ticketCode) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidTicketCode(ticketCode) &&
+        isValidEventTicket(incoming(), ticketCode) &&
+        incoming().ticketCode == existing().ticketCode &&
+        incoming().orderId == existing().orderId &&
+        incoming().orderToken == existing().orderToken &&
+        incoming().eventId == existing().eventId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'usedAt', 'updatedAt']);
+      allow delete: if isAdmin() && isValidTicketCode(ticketCode);
+    }
+
+    // ---- Business Registration Applications (Public Create Only, Admin PII Read/Manage) ----
+    function isValidBusinessApplication(data) {
+      return data.keys().hasAll([
+          'businessName', 'ownerName', 'phone', 'email', 'businessType',
+          'neighbourhood', 'message', 'applicantLang', 'status', 'adminNote',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessName', 'ownerName', 'phone', 'email', 'businessType',
+          'neighbourhood', 'message', 'applicantLang', 'status', 'adminNote',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 100 &&
+        isValidPhone(data.phone) &&
+        data.email is string && data.email.size() <= 160 && (data.email == '' || data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')) &&
+        data.businessType in ['restaurant', 'driver', 'car_rental', 'event_organizer', 'party_planner', 'other'] &&
+        data.neighbourhood is string && data.neighbourhood.size() >= 2 && data.neighbourhood.size() <= 120 &&
+        data.message is string && data.message.size() <= 500 &&
+        data.applicantLang in ['en', 'fr'] &&
+        data.status in ['new', 'contacted', 'approved', 'declined'] &&
+        data.adminNote is string && data.adminNote.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /businessApplications/{applicationId} {
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin();
+      allow create: if isValidId(applicationId) &&
+        isValidBusinessApplication(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(applicationId) &&
+        isValidBusinessApplication(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
   }
 }

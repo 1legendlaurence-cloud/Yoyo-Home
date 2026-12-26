@@ -2,7 +2,7 @@
  * Single swappable YoYo Eats logo component.
  * Change EATS_LOGO_SRC below to update the logo everywhere in YoYo Eats.
  */
-export const EATS_LOGO_SRC = '/yoyo-eats-logo-new.png';
+export const EATS_LOGO_SRC = '/yoyo-eats-logo.svg';
 const USE_IMAGE_LOGO = true;
 
 interface EatsLogoProps {
@@ -15,8 +15,8 @@ export function EatsLogo({ className = '' }: EatsLogoProps) {
       <img
         src={EATS_LOGO_SRC}
         alt="YoYo Eats"
-        width={1306}
-        height={528}
+        width={1013}
+        height={492}
         decoding="async"
         className={`eats-logo-img ${className}`.trim()}
       />

@@ -69,6 +69,7 @@ export function EatsOffersTab({ lang, restaurant, onNotify }: EatsOffersTabProps
         minOrderLabel: 'Commande minimum (FCFA)',
         limitLabel: 'Nombre max d’utilisations',
         save: 'Créer le code',
+        saving: 'Enregistrement…',
         cancel: 'Annuler',
         active: 'Actif',
         inactive: 'Inactif',
@@ -95,6 +96,7 @@ export function EatsOffersTab({ lang, restaurant, onNotify }: EatsOffersTabProps
         minOrderLabel: 'Minimum order (FCFA)',
         limitLabel: 'Use limit',
         save: 'Create code',
+        saving: 'Saving…',
         cancel: 'Cancel',
         active: 'Active',
         inactive: 'Off',
@@ -401,7 +403,7 @@ export function EatsOffersTab({ lang, restaurant, onNotify }: EatsOffersTabProps
 
           <div className="eats-sheet-actions">
             <EatsButton type="submit" variant="primary" fullWidth disabled={saving}>
-              {copy.save}
+              {saving ? copy.saving : copy.save}
             </EatsButton>
             <EatsButton variant="secondary" fullWidth onClick={() => setPanelOpen(false)}>
               {copy.cancel}

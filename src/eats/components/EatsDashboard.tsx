@@ -669,6 +669,14 @@ export function EatsDashboard({
                 restaurant={currentRest}
                 onUpdated={(next) => setCurrentRest(next)}
                 onNotify={(msg) => setToastMsg(msg)}
+                onBack={() => {
+                  setTab('orders');
+                  window.scrollTo({ top: 0, behavior: 'auto' });
+                }}
+                onSaved={() => {
+                  setTab('orders');
+                  window.scrollTo({ top: 0, behavior: 'auto' });
+                }}
               />
             )}
           </main>

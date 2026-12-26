@@ -20,8 +20,8 @@ export const SETTINGS = {
   links: {
     // Points to the built-in YoYo Eats app. Change to 'https://eats.yoyo237.com' when deployed on its own subdomain.
     eats: '/eats',
-    // Inactive until YoYo Bookings launches.
-    booking: '',
+    // Points to the built-in YoYo Booking app.
+    booking: '/booking',
     terms: '',
     privacy: '',
   },
@@ -188,8 +188,12 @@ export const COPY = {
     services_page_eats_desc: 'Order meals from restaurants near you.',
     services_page_eats_cta: 'Open YoYo Eats',
     services_page_booking_name: 'YoYo Bookings',
-    services_page_booking_desc: 'Bus seats, rides, tickets, and delivery.',
+    services_page_booking_desc: 'Drivers and car rental in Douala.',
     services_page_booking_status: 'Coming soon',
+    services_page_booking_cta: 'Open YoYo Booking',
+    services_page_events_name: 'YoYo Events',
+    services_page_events_desc: 'Event tickets and birthday surprise packages.',
+    services_page_events_cta: 'Open YoYo Events',
     services_page_contact_title: 'Get in touch',
     services_page_contact_text: 'Questions or partnerships? Reach our team anytime.',
     services_page_contact_btn: 'Chat on WhatsApp',
@@ -355,8 +359,12 @@ export const COPY = {
     services_page_eats_desc: 'Commandez des repas dans les restaurants près de chez vous.',
     services_page_eats_cta: 'Ouvrir YoYo Eats',
     services_page_booking_name: 'YoYo Bookings',
-    services_page_booking_desc: 'Places de bus, trajets, billets et livraisons.',
+    services_page_booking_desc: 'Chauffeurs et location de voiture à Douala.',
     services_page_booking_status: 'Bientôt disponible',
+    services_page_booking_cta: 'Ouvrir YoYo Booking',
+    services_page_events_name: 'YoYo Events',
+    services_page_events_desc: "Billets d'événements et packs surprise d'anniversaire.",
+    services_page_events_cta: 'Ouvrir YoYo Events',
     services_page_contact_title: 'Contactez-nous',
     services_page_contact_text: 'Une question ou un partenariat ? Écrivez à notre équipe.',
     services_page_contact_btn: 'Écrire sur WhatsApp',

@@ -1,5 +1,6 @@
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { PWAInstallButton } from '../../pwa/PWAInstallButton';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY } from '../dictionary';
 import { formatFcfa } from '../format';
@@ -80,6 +81,10 @@ export function EatsMyOrdersPage({
               ))}
             </div>
           )}
+
+          <div className="eats-install-wrap">
+            <PWAInstallButton lang={lang} variant="off-white" fullWidth />
+          </div>
         </main>
       </div>
     </div>

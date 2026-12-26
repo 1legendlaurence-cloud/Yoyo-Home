@@ -3,9 +3,19 @@ import { EATS_LOGO_SRC } from './EatsLogo';
 
 interface EatsSplashProps {
   onFinish: () => void;
+  logoSrc?: string;
+  logoAlt?: string;
+  logoWidth?: number;
+  logoHeight?: number;
 }
 
-export function EatsSplash({ onFinish }: EatsSplashProps) {
+export function EatsSplash({
+  onFinish,
+  logoSrc = EATS_LOGO_SRC,
+  logoAlt = 'YoYo Eats',
+  logoWidth = 1013,
+  logoHeight = 492,
+}: EatsSplashProps) {
   const [fadingOut, setFadingOut] = useState(false);
 
   useEffect(() => {
@@ -13,8 +23,8 @@ export function EatsSplash({ onFinish }: EatsSplashProps) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const fadeStartMs = prefersReduced ? 700 : 1900;
-    const totalEndMs = prefersReduced ? 1000 : 2200;
+    const fadeStartMs = prefersReduced ? 600 : 1200;
+    const totalEndMs = prefersReduced ? 900 : 1500;
 
     const fadeTimer = window.setTimeout(() => {
       setFadingOut(true);
@@ -34,23 +44,14 @@ export function EatsSplash({ onFinish }: EatsSplashProps) {
     <div
       className={`eats-splash ${fadingOut ? 'is-exiting' : ''}`}
       role="presentation"
-      aria-label="YoYo Eats"
+      aria-label={logoAlt}
     >
       <div className="eats-splash-stage">
         <img
-          src="/yoyo-icon-3d.png"
-          alt=""
-          width={882}
-          height={1024}
-          loading="eager"
-          decoding="async"
-          className="eats-splash-icon-3d"
-        />
-        <img
-          src={EATS_LOGO_SRC}
-          alt="YoYo Eats"
-          width={1306}
-          height={528}
+          src={logoSrc}
+          alt={logoAlt}
+          width={logoWidth}
+          height={logoHeight}
           loading="eager"
           decoding="async"
           className="eats-splash-logo-final"

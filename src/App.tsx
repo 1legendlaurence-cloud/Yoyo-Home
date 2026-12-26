@@ -10,8 +10,11 @@ import { HowItWorks } from './components/HowItWorks';
 import { Services } from './components/Services';
 import { ServicesPage } from './components/ServicesPage';
 import { Trust } from './components/Trust';
+import { BookingApp } from './booking/BookingApp';
 import { EatsApp } from './eats/EatsApp';
-import { EatsTestPage } from './eats/EatsTestPage';
+import { EventsApp } from './events/EventsApp';
+import { OfflineBanner } from './pwa/OfflineBanner';
+import { PwaUpdateBanner } from './pwa/PwaUpdateBanner';
 import {
   COPY,
   type Lang,
@@ -24,7 +27,8 @@ function normalizeRoutePath(rawPath: string): string {
   const normalized = rawPath.replace(/\/+$/, '') || '/';
   if (normalized === '/services') return '/services';
   if (normalized === '/eats') return '/eats';
-  if (normalized === '/eats-test') return '/eats-test';
+  if (normalized === '/booking') return '/booking';
+  if (normalized === '/events') return '/events';
   return '/';
 }
 
@@ -85,11 +89,33 @@ export default function App() {
   };
 
   if (currentPath === '/eats') {
-    return <EatsApp lang={lang} onLanguageChange={handleLanguageChange} />;
+    return (
+      <>
+        <EatsApp lang={lang} onLanguageChange={handleLanguageChange} />
+        <PwaUpdateBanner lang={lang} />
+        <OfflineBanner lang={lang} />
+      </>
+    );
   }
 
-  if (currentPath === '/eats-test') {
-    return <EatsTestPage lang={lang} onLanguageChange={handleLanguageChange} />;
+  if (currentPath === '/booking') {
+    return (
+      <>
+        <BookingApp lang={lang} onLanguageChange={handleLanguageChange} />
+        <PwaUpdateBanner lang={lang} />
+        <OfflineBanner lang={lang} />
+      </>
+    );
+  }
+
+  if (currentPath === '/events') {
+    return (
+      <>
+        <EventsApp lang={lang} onLanguageChange={handleLanguageChange} />
+        <PwaUpdateBanner lang={lang} />
+        <OfflineBanner lang={lang} />
+      </>
+    );
   }
 
   return (
@@ -118,6 +144,8 @@ export default function App() {
       </main>
 
       <Footer lang={lang} currentPath={currentPath} />
+      <PwaUpdateBanner lang={lang} />
+      <OfflineBanner lang={lang} />
     </div>
   );
 }

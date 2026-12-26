@@ -3,16 +3,18 @@ import { LanguageSwitch } from '../../components/LanguageSwitch';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY, type EatsCopyKey } from '../dictionary';
 
+export interface IntroSlide {
+  image: string;
+  titleKey: EatsCopyKey;
+  textKey: EatsCopyKey;
+}
+
 interface EatsIntroProps {
   lang: Lang;
   onLanguageChange: (nextLang: Lang) => void;
   onComplete: () => void;
-}
-
-interface IntroSlide {
-  image: string;
-  titleKey: EatsCopyKey;
-  textKey: EatsCopyKey;
+  slides?: ReadonlyArray<IntroSlide>;
+  startKey?: EatsCopyKey;
 }
 
 const INTRO_SLIDES: ReadonlyArray<IntroSlide> = [
@@ -35,7 +37,13 @@ const INTRO_SLIDES: ReadonlyArray<IntroSlide> = [
 
 const SWIPE_THRESHOLD = 48;
 
-export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps) {
+export function EatsIntro({
+  lang,
+  onLanguageChange,
+  onComplete,
+  slides = INTRO_SLIDES,
+  startKey = 'intro_start',
+}: EatsIntroProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [displayIndex, setDisplayIndex] = useState(0);
   const [copyPhase, setCopyPhase] = useState<'in' | 'out'>('in');
@@ -44,21 +52,21 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const dict = EATS_COPY[lang];
-  const isLast = activeIndex === INTRO_SLIDES.length - 1;
+  const isLast = activeIndex === slides.length - 1;
 
   // Preload next image so transitions never flash blank
   useEffect(() => {
-    const nextSlide = INTRO_SLIDES[activeIndex + 1];
+    const nextSlide = slides[activeIndex + 1];
     if (nextSlide) {
       const img = new Image();
       img.src = nextSlide.image;
     }
-    const prevSlide = INTRO_SLIDES[activeIndex - 1];
+    const prevSlide = slides[activeIndex - 1];
     if (prevSlide) {
       const img = new Image();
       img.src = prevSlide.image;
     }
-  }, [activeIndex]);
+  }, [activeIndex, slides]);
 
   useEffect(() => {
     return () => {
@@ -70,7 +78,7 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
 
   const goToIndex = useCallback(
     (nextIndex: number) => {
-      if (nextIndex < 0 || nextIndex >= INTRO_SLIDES.length || nextIndex === activeIndex) {
+      if (nextIndex < 0 || nextIndex >= slides.length || nextIndex === activeIndex) {
         return;
       }
 
@@ -99,7 +107,7 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
         setCopyPhase('in');
       }, 300);
     },
-    [activeIndex]
+    [activeIndex, slides.length]
   );
 
   const handleNext = () => {
@@ -128,14 +136,14 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
       return;
     }
 
-    if (deltaX < 0 && activeIndex < INTRO_SLIDES.length - 1) {
+    if (deltaX < 0 && activeIndex < slides.length - 1) {
       goToIndex(activeIndex + 1);
     } else if (deltaX > 0 && activeIndex > 0) {
       goToIndex(activeIndex - 1);
     }
   };
 
-  const currentSlide = INTRO_SLIDES[displayIndex];
+  const currentSlide = slides[displayIndex];
 
   return (
     <section
@@ -149,7 +157,7 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
     >
       {/* Full-screen background images with slow zoom & smooth crossfade */}
       <div className="eats-intro-media" aria-hidden="true">
-        {INTRO_SLIDES.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === activeIndex;
           return (
             <div
@@ -195,9 +203,9 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
           <div
             className="eats-intro-dots"
             role="tablist"
-            aria-label={`${activeIndex + 1} / ${INTRO_SLIDES.length}`}
+            aria-label={`${activeIndex + 1} / ${slides.length}`}
           >
-            {INTRO_SLIDES.map((slide, index) => {
+            {slides.map((slide, index) => {
               const isActive = index === activeIndex;
               return (
                 <button
@@ -205,7 +213,7 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  aria-label={`${index + 1} / ${INTRO_SLIDES.length}`}
+                  aria-label={`${index + 1} / ${slides.length}`}
                   className={`eats-intro-dot-btn`}
                   onClick={() => goToIndex(index)}
                 >
@@ -217,10 +225,10 @@ export function EatsIntro({ lang, onLanguageChange, onComplete }: EatsIntroProps
 
           <button
             type="button"
-            className="yoyo-btn yoyo-btn-primary eats-intro-next-btn"
+            className="yoyo-btn yoyo-btn-orange eats-intro-next-btn"
             onClick={handleNext}
           >
-            {isLast ? dict.intro_start : dict.intro_next}
+            {isLast ? dict[startKey] : dict.intro_next}
           </button>
         </div>
       </div>

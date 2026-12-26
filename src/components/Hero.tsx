@@ -25,7 +25,7 @@ export function Hero({ lang }: HeroProps) {
           <div className="yoyo-hero-actions">
             <a
               href="/services"
-              className="yoyo-btn yoyo-btn-primary"
+              className="yoyo-btn yoyo-btn-orange"
               data-i18n="hero_button_primary"
               onClick={handleExploreClick}
             >

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { Store } from 'lucide-react';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { ServiceSpaceSwitch } from '../../components/ServiceSpaceSwitch';
+import { PWAInstallButton } from '../../pwa/PWAInstallButton';
+import { dismissInstallInvite, shouldInviteInstall, usePWAInstall } from '../../pwa/usePWAInstall';
 import type { Lang } from '../../yoyo';
 import { EATS_COPY, formatEatsCopy } from '../dictionary';
 import { db, handleFirestoreError, OperationType } from '../firebase';
@@ -93,6 +96,13 @@ export function EatsHome({
   const [hasError, setHasError] = useState(false);
   const [showMyOrders] = useState(() => hasSavedOrdersOnPhone());
   const [ownerPromptVisible, setOwnerPromptVisible] = useState(false);
+  const { isInstalled, isInstallable, isIOS } = usePWAInstall();
+  const [inviteDismissed, setInviteDismissed] = useState(false);
+  const showInstallCard =
+    !inviteDismissed && !isInstalled && (isInstallable || isIOS) && shouldInviteInstall();
+  const installTitle =
+    lang === 'fr' ? 'Ajouter YoYo à votre écran' : 'Add YoYo to your home screen';
+  const laterLabel = lang === 'fr' ? 'Plus tard' : 'Not now';
 
   const promptCopy = isFr
     ? {
@@ -194,6 +204,7 @@ export function EatsHome({
           <div className="eats-home-top-row">
             <EatsLogo className="eats-home-logo" />
             <div className="eats-home-top-actions">
+              <ServiceSpaceSwitch active="eats" lang={lang} />
               <LanguageSwitch lang={lang} onChange={onLanguageChange} />
               <button
                 type="button"
@@ -281,6 +292,25 @@ export function EatsHome({
                 );
               })}
             </div>
+          )}
+
+          {showInstallCard && (
+            <EatsCard variant="lime" className="bk-install-card eats-install-card">
+              <p className="bk-service-name">{installTitle}</p>
+              <div className="bk-biz-actions">
+                <PWAInstallButton lang={lang} variant="deep-green" />
+                <button
+                  type="button"
+                  className="bk-help-team-link"
+                  onClick={() => {
+                    dismissInstallInvite();
+                    setInviteDismissed(true);
+                  }}
+                >
+                  {laterLabel}
+                </button>
+              </div>
+            </EatsCard>
           )}
         </main>
       </div>
