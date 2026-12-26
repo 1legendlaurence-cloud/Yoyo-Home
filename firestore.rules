@@ -1466,6 +1466,30 @@ service cloud.firestore {
     }
 
     // ---- Business Registration Applications (Public Create Only, Admin PII Read/Manage) ----
+    function isValidBusinessAppDocType(docType) {
+      return docType in ['passport_photo', 'id_front', 'id_back', 'passport'];
+    }
+
+    function isValidBusinessAppDoc(data, applicationId, docType) {
+      return data.keys().hasAll([
+          'applicationId', 'docType', 'dataUrl', 'mimeType',
+          'width', 'height', 'sizeBytes', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'applicationId', 'docType', 'dataUrl', 'mimeType',
+          'width', 'height', 'sizeBytes', 'createdAt'
+        ]) &&
+        data.applicationId is string && data.applicationId == applicationId && isValidId(data.applicationId) &&
+        data.docType is string && data.docType == docType && isValidBusinessAppDocType(data.docType) &&
+        data.mimeType in ['image/jpeg', 'image/webp'] &&
+        data.dataUrl is string && data.dataUrl.size() >= 100 && data.dataUrl.size() <= 550000 &&
+        data.dataUrl.matches('^data:image/(jpeg|webp);base64,.+$') &&
+        data.width is int && data.width >= 80 && data.width <= 2400 &&
+        data.height is int && data.height >= 80 && data.height <= 2400 &&
+        data.sizeBytes is int && data.sizeBytes >= 100 && data.sizeBytes <= 550000 &&
+        data.createdAt is timestamp;
+    }
+
     function isValidBusinessApplication(data) {
       return data.keys().hasAll([
           'businessName', 'ownerName', 'phone', 'email', 'businessType',
@@ -1475,7 +1499,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'businessName', 'ownerName', 'phone', 'email', 'businessType',
           'neighbourhood', 'message', 'applicantLang', 'status', 'adminNote',
-          'createdAt', 'updatedAt'
+          'idDocType', 'documentKeys', 'createdAt', 'updatedAt'
         ]) &&
         data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
         data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 100 &&
@@ -1487,6 +1511,12 @@ service cloud.firestore {
         data.applicantLang in ['en', 'fr'] &&
         data.status in ['new', 'contacted', 'approved', 'declined'] &&
         data.adminNote is string && data.adminNote.size() <= 400 &&
+        (!('idDocType' in data) || data.idDocType in ['national_id', 'passport']) &&
+        (!('documentKeys' in data) || (
+          data.documentKeys is list &&
+          data.documentKeys.size() <= 3 &&
+          data.documentKeys.hasOnly(['passport_photo', 'id_front', 'id_back', 'passport'])
+        )) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -1496,16 +1526,43 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isValidId(applicationId) &&
         isValidBusinessApplication(incoming()) &&
+        incoming().keys().hasAll(['idDocType', 'documentKeys']) &&
+        incoming().documentKeys.size() >= 2 &&
+        incoming().documentKeys.hasAll(['passport_photo']) &&
         incoming().status == 'new' &&
         incoming().adminNote == '' &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/businessApplications/$(applicationId)/documents/passport_photo) && (
+          (incoming().idDocType == 'passport' &&
+            incoming().documentKeys.size() == 2 &&
+            incoming().documentKeys.hasAll(['passport_photo', 'passport']) &&
+            existsAfter(/databases/$(database)/documents/businessApplications/$(applicationId)/documents/passport)) ||
+          (incoming().idDocType == 'national_id' &&
+            incoming().documentKeys.size() == 3 &&
+            incoming().documentKeys.hasAll(['passport_photo', 'id_front', 'id_back']) &&
+            existsAfter(/databases/$(database)/documents/businessApplications/$(applicationId)/documents/id_front) &&
+            existsAfter(/databases/$(database)/documents/businessApplications/$(applicationId)/documents/id_back))
+        );
       allow update: if isAdmin() && isValidId(applicationId) &&
         isValidBusinessApplication(incoming()) &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(applicationId);
+
+      // ---- Private Verification Documents (Immutable, Admin Read/Delete Only) ----
+      match /documents/{docType} {
+        allow get: if isAdmin() && isValidId(applicationId) && isValidBusinessAppDocType(docType);
+        allow list: if isAdmin();
+        allow create: if isValidId(applicationId) &&
+          isValidBusinessAppDocType(docType) &&
+          isValidBusinessAppDoc(incoming(), applicationId, docType) &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/businessApplications/$(applicationId));
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(applicationId) && isValidBusinessAppDocType(docType);
+      }
     }
   }
 }

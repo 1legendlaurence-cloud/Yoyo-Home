@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BusinessJoinPage } from './components/BusinessJoinPage';
 import { Faq } from './components/Faq';
 import { FinalCta } from './components/FinalCta';
 import { Footer } from './components/Footer';
@@ -26,6 +27,7 @@ import {
 function normalizeRoutePath(rawPath: string): string {
   const normalized = rawPath.replace(/\/+$/, '') || '/';
   if (normalized === '/services') return '/services';
+  if (normalized === '/join') return '/join';
   if (normalized === '/eats') return '/eats';
   if (normalized === '/booking') return '/booking';
   if (normalized === '/events') return '/events';
@@ -112,6 +114,16 @@ export default function App() {
     return (
       <>
         <EventsApp lang={lang} onLanguageChange={handleLanguageChange} />
+        <PwaUpdateBanner lang={lang} />
+        <OfflineBanner lang={lang} />
+      </>
+    );
+  }
+
+  if (currentPath === '/join') {
+    return (
+      <>
+        <BusinessJoinPage lang={lang} onLanguageChange={handleLanguageChange} />
         <PwaUpdateBanner lang={lang} />
         <OfflineBanner lang={lang} />
       </>

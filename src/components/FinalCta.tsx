@@ -1,4 +1,4 @@
-import { COPY, type Lang, useRevealOnScroll } from '../yoyo';
+import { COPY, type Lang, navigateTo, useRevealOnScroll } from '../yoyo';
 
 interface FinalCtaProps {
   lang: Lang;
@@ -28,16 +28,24 @@ export function FinalCta({ lang }: FinalCtaProps) {
           </p>
           <div className="yoyo-cta-actions">
             <a
-              href="#services"
+              href="/services"
               className="yoyo-btn yoyo-btn-deep-green"
               data-i18n="hero_button_primary"
+              onClick={(event) => {
+                event.preventDefault();
+                navigateTo('/services');
+              }}
             >
               {dict.hero_button_primary}
             </a>
             <a
-              href="#business"
+              href="/join"
               className="yoyo-btn yoyo-btn-off-white"
               data-i18n="hero_button_secondary"
+              onClick={(event) => {
+                event.preventDefault();
+                navigateTo('/join');
+              }}
             >
               {dict.hero_button_secondary}
             </a>

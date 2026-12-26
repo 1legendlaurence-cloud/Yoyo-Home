@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   collection,
-  deleteDoc,
   doc,
   getDocs,
   limit,
@@ -9,14 +8,20 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { formatDoualaDateTime } from '../booking/bookingLogic';
 import {
   BUSINESS_APP_LIMITS,
   BUSINESS_TYPE_OPTIONS,
+  fetchBusinessApplicationDocs,
+  formatBytesShort,
+  getBusinessDocLabel,
   getBusinessStatusLabel,
   getBusinessTypeLabel,
+  getIdDocTypeLabel,
   type BusinessApplicationDoc,
+  type BusinessApplicationDocumentRecord,
   type BusinessApplicationStatus,
   type BusinessApplicationType,
 } from '../businessApplications';
@@ -50,7 +55,7 @@ const STATUS_FILTERS: ReadonlyArray<StatusFilter> = [
 const ADMIN_COPY = {
   en: {
     title: 'Business applications',
-    subtitle: 'Requests submitted from the Register your business form on the homepage.',
+    subtitle: 'Requests submitted from the Join as a business form (/join).',
     refreshBtn: 'Refresh',
     empty: 'No business applications match this filter.',
     newCount: (n: number) => `${n} new`,
@@ -84,11 +89,19 @@ const ADMIN_COPY = {
     loadError: 'Could not load business applications right now.',
     waGreeting: (ownerName: string, businessName: string) =>
       `Hello ${ownerName}, thank you for applying to join YoYo with ${businessName}. We would love to discuss next steps.`,
+    idTypeLabel: 'ID document',
+    viewDocsBtn: 'View documents',
+    docsSheetTitle: (name: string) => `Documents — ${name}`,
+    docsLoading: 'Loading verification documents...',
+    docsEmpty: 'No verification documents were attached to this application.',
+    docsLoadError: 'Could not load documents right now.',
+    downloadBtn: 'Download',
+    closeDocsBtn: 'Close',
   },
   fr: {
     title: 'Demandes d’entreprises',
     subtitle:
-      'Demandes envoyées depuis le formulaire Inscrivez votre entreprise sur la page d’accueil.',
+      'Demandes envoyées depuis le formulaire Rejoindre comme entreprise (/join).',
     refreshBtn: 'Actualiser',
     empty: 'Aucune demande d’entreprise pour ce filtre.',
     newCount: (n: number) => `${n} nouvelle${n > 1 ? 's' : ''}`,
@@ -114,7 +127,7 @@ const ADMIN_COPY = {
     deleteBtn: 'Supprimer',
     deleteConfirmTitle: 'Supprimer cette demande ?',
     deleteConfirmText: (name: string) =>
-      `Retirer la demande de ${name} ? Cette action est définitive.`,
+      `Retirer la demande et les documents de ${name} ? Cette action est définitive.`,
     cancelBtn: 'Annuler',
     deletingBtn: 'Suppression...',
     deletedMsg: 'Demande supprimée.',
@@ -122,6 +135,14 @@ const ADMIN_COPY = {
     loadError: 'Impossible de charger les demandes d’entreprises.',
     waGreeting: (ownerName: string, businessName: string) =>
       `Bonjour ${ownerName}, merci pour votre demande d’inscription sur YoYo avec ${businessName}. Parlons des prochaines étapes.`,
+    idTypeLabel: 'Pièce d’identité',
+    viewDocsBtn: 'Voir les documents',
+    docsSheetTitle: (name: string) => `Documents — ${name}`,
+    docsLoading: 'Chargement des documents...',
+    docsEmpty: 'Aucun document de vérification n’est joint à cette demande.',
+    docsLoadError: 'Impossible de charger les documents pour le moment.',
+    downloadBtn: 'Télécharger',
+    closeDocsBtn: 'Fermer',
   },
 } as const;
 
@@ -148,6 +169,11 @@ export function BusinessApplicationsAdmin({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BusinessApplicationDoc | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [docsTarget, setDocsTarget] = useState<BusinessApplicationDoc | null>(null);
+  const [docsLoading, setDocsLoading] = useState(false);
+  const [docsError, setDocsError] = useState<string | null>(null);
+  const [docsRecords, setDocsRecords] = useState<BusinessApplicationDocumentRecord[]>([]);
+  const [zoomDoc, setZoomDoc] = useState<BusinessApplicationDocumentRecord | null>(null);
 
   const notify = useCallback(
     (msg: string) => {
@@ -257,12 +283,36 @@ export function BusinessApplicationsAdmin({
     }
   };
 
+  const handleOpenDocs = async (app: BusinessApplicationDoc) => {
+    setDocsTarget(app);
+    setDocsRecords([]);
+    setDocsError(null);
+    setDocsLoading(true);
+    try {
+      const records = await fetchBusinessApplicationDocs(app.id);
+      setDocsRecords(records);
+    } catch {
+      setDocsError(copy.docsLoadError);
+    } finally {
+      setDocsLoading(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
     setErrorMsg(null);
     try {
-      await deleteDoc(doc(db, 'businessApplications', deleteTarget.id));
+      const docsSnap = await getDocs(
+        collection(db, 'businessApplications', deleteTarget.id, 'documents')
+      );
+      const batch = writeBatch(db);
+      docsSnap.docs.forEach((docSnap) => {
+        batch.delete(docSnap.ref);
+      });
+      batch.delete(doc(db, 'businessApplications', deleteTarget.id));
+      await batch.commit();
+
       setApplications((prev) => prev.filter((item) => item.id !== deleteTarget.id));
       setDeleteTarget(null);
       notify(copy.deletedMsg);
@@ -388,6 +438,11 @@ export function BusinessApplicationsAdmin({
                   <span>
                     {copy.receivedLabel}: {createdLabel}
                   </span>
+                  {app.idDocType && (
+                    <span>
+                      {copy.idTypeLabel}: {getIdDocTypeLabel(app.idDocType, lang)}
+                    </span>
+                  )}
                 </div>
 
                 {app.message && (
@@ -434,6 +489,15 @@ export function BusinessApplicationsAdmin({
                   >
                     {copy.waBtn}
                   </a>
+                  {(app.documentKeys?.length ?? 0) > 0 && (
+                    <EatsButton
+                      variant="primary"
+                      disabled={isBusy}
+                      onClick={() => void handleOpenDocs(app)}
+                    >
+                      {copy.viewDocsBtn}
+                    </EatsButton>
+                  )}
                   {app.status !== 'contacted' && app.status !== 'approved' && (
                     <EatsButton
                       variant="off-white"
@@ -514,6 +578,94 @@ export function BusinessApplicationsAdmin({
           <EatsButton variant="deep-green" onClick={() => void handleDelete()} disabled={deleting}>
             {deleting ? copy.deletingBtn : copy.deleteBtn}
           </EatsButton>
+        </div>
+      </EatsBottomPanel>
+
+      <EatsBottomPanel
+        open={docsTarget !== null}
+        title={docsTarget ? copy.docsSheetTitle(docsTarget.businessName) : ''}
+        onClose={() => {
+          setDocsTarget(null);
+          setDocsRecords([]);
+          setDocsError(null);
+          setZoomDoc(null);
+        }}
+      >
+        <div className="biz-app-docs-viewer">
+          {docsLoading ? (
+            <div className="biz-app-list">
+              <EatsSkeleton height="180px" />
+              <EatsSkeleton height="180px" />
+            </div>
+          ) : docsError ? (
+            <div className="bk-admin-alert" role="alert">
+              {docsError}
+            </div>
+          ) : docsRecords.length === 0 ? (
+            <p className="bk-admin-muted">{copy.docsEmpty}</p>
+          ) : zoomDoc ? (
+            <div className="biz-app-zoom-wrap">
+              <button
+                type="button"
+                className="biz-app-zoom-back"
+                onClick={() => setZoomDoc(null)}
+              >
+                {copy.closeDocsBtn}
+              </button>
+              <img
+                src={zoomDoc.dataUrl}
+                alt={getBusinessDocLabel(zoomDoc.docType, lang)}
+                className="biz-app-zoom-img"
+              />
+              <p className="biz-app-doc-label">{getBusinessDocLabel(zoomDoc.docType, lang)}</p>
+            </div>
+          ) : (
+            <div className="biz-app-docs-grid">
+              {docsRecords.map((item) => {
+                const label = getBusinessDocLabel(item.docType, lang);
+                const filename = `${(docsTarget?.businessName ?? 'applicant')
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')}-${item.docType}.jpg`;
+                return (
+                  <figure key={item.docType} className="biz-app-doc-card">
+                    <button
+                      type="button"
+                      className="biz-app-doc-img-wrap"
+                      onClick={() => setZoomDoc(item)}
+                      aria-label={label}
+                    >
+                      <img src={item.dataUrl} alt={label} className="biz-app-doc-img" />
+                    </button>
+                    <figcaption className="biz-app-doc-meta">
+                      <span className="biz-app-doc-label">{label}</span>
+                      <span className="bk-admin-muted">{formatBytesShort(item.sizeBytes)}</span>
+                      <a
+                        href={item.dataUrl}
+                        download={filename}
+                        className="yoyo-btn yoyo-btn-off-white biz-app-doc-dl"
+                      >
+                        {copy.downloadBtn}
+                      </a>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="bk-admin-sheet-actions bk-admin-sheet-actions-top">
+            <EatsButton
+              variant="deep-green"
+              onClick={() => {
+                setDocsTarget(null);
+                setDocsRecords([]);
+                setDocsError(null);
+                setZoomDoc(null);
+              }}
+            >
+              {copy.closeDocsBtn}
+            </EatsButton>
+          </div>
         </div>
       </EatsBottomPanel>
     </EatsCard>

@@ -181,15 +181,28 @@ export function ServicesPage({ lang }: ServicesPageProps) {
             <p className="yoyo-sp-contact-text" data-i18n="services_page_contact_text">
               {dict.services_page_contact_text}
             </p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="yoyo-btn yoyo-btn-primary"
-              data-i18n="services_page_contact_btn"
-            >
-              {dict.services_page_contact_btn}
-            </a>
+            <div className="yoyo-sp-hero-actions">
+              <a
+                href="/join"
+                onClick={(event) => {
+                  event.preventDefault();
+                  navigateTo('/join');
+                }}
+                className="yoyo-btn yoyo-btn-deep-green"
+                data-i18n="hero_button_secondary"
+              >
+                {dict.hero_button_secondary}
+              </a>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="yoyo-btn yoyo-btn-primary"
+                data-i18n="services_page_contact_btn"
+              >
+                {dict.services_page_contact_btn}
+              </a>
+            </div>
           </div>
         </section>
       </div>

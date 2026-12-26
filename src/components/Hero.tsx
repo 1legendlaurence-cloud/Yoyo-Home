@@ -32,9 +32,13 @@ export function Hero({ lang }: HeroProps) {
               {dict.hero_button_primary}
             </a>
             <a
-              href="#business"
+              href="/join"
               className="yoyo-btn yoyo-btn-secondary"
               data-i18n="hero_button_secondary"
+              onClick={(event) => {
+                event.preventDefault();
+                navigateTo('/join');
+              }}
             >
               {dict.hero_button_secondary}
             </a>

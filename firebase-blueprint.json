@@ -2177,6 +2177,17 @@
           "type": "string",
           "maxLength": 400
         },
+        "idDocType": {
+          "type": "string",
+          "enum": [
+            "national_id",
+            "passport"
+          ]
+        },
+        "documentKeys": {
+          "type": "array",
+          "description": "Uploaded verification document keys (passport_photo plus id_front/id_back or passport)."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -2199,6 +2210,63 @@
         "adminNote",
         "createdAt",
         "updatedAt"
+      ]
+    },
+    "BusinessApplicationDocument": {
+      "title": "BusinessApplicationDocument",
+      "description": "Compressed identity verification image stored privately under a business application (admin read/delete only).",
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "maxLength": 128
+        },
+        "docType": {
+          "type": "string",
+          "enum": [
+            "passport_photo",
+            "id_front",
+            "id_back",
+            "passport"
+          ]
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 100,
+          "maxLength": 550000,
+          "pattern": "^data:image/(jpeg|webp);base64,.+$"
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": [
+            "image/jpeg",
+            "image/webp"
+          ]
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "applicationId",
+        "docType",
+        "dataUrl",
+        "mimeType",
+        "width",
+        "height",
+        "sizeBytes",
+        "createdAt"
       ]
     }
   },
@@ -2351,7 +2419,13 @@
       "schema": {
         "$ref": "#/entities/BusinessApplication"
       },
-      "description": "Business registration applications submitted from the YoYo homepage; public create only, admin-only read/update/delete."
+      "description": "Business registration applications submitted from /join; public create only, admin-only read/update/delete."
+    },
+    "/businessApplications/{applicationId}/documents/{docType}": {
+      "schema": {
+        "$ref": "#/entities/BusinessApplicationDocument"
+      },
+      "description": "Private compressed passport photo and ID/passport documents attached atomically on submission; admin-only read/delete."
     }
   }
 }
