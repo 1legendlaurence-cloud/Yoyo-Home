@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { BusinessJoinPage } from './components/BusinessJoinPage';
+import { ContactPage } from './components/ContactPage';
 import { Faq } from './components/Faq';
 import { FinalCta } from './components/FinalCta';
 import { Footer } from './components/Footer';
 import { ForBusinesses } from './components/ForBusinesses';
+import { ForBusinessesPage } from './components/ForBusinessesPage';
 import { Growing } from './components/Growing';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -28,6 +30,8 @@ import {
 function normalizeRoutePath(rawPath: string): string {
   const normalized = rawPath.replace(/\/+$/, '') || '/';
   if (normalized === '/services') return '/services';
+  if (normalized === '/businesses') return '/businesses';
+  if (normalized === '/contact') return '/contact';
   if (normalized === '/join') return '/join';
   if (normalized === '/eats') return '/eats';
   if (normalized === '/booking') return '/booking';
@@ -142,6 +146,10 @@ export default function App() {
       <main id="main-content">
         {currentPath === '/services' ? (
           <ServicesPage lang={lang} />
+        ) : currentPath === '/businesses' ? (
+          <ForBusinessesPage lang={lang} />
+        ) : currentPath === '/contact' ? (
+          <ContactPage lang={lang} />
         ) : (
           <>
             <Hero lang={lang} />

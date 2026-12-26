@@ -10536,6 +10536,497 @@ p {
   }
 }
 
+/* ==========================================================================
+   Individual Subpages: For Businesses (/businesses) & Contact (/contact)
+   ========================================================================== */
 
+.yoyo-subpage {
+  background-color: var(--color-off-white);
+}
 
+.yoyo-subpage-hero {
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
 
+@media (min-width: 768px) {
+  .yoyo-subpage-hero {
+    padding-top: 64px;
+    padding-bottom: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-subpage-hero {
+    padding-top: 80px;
+    padding-bottom: 88px;
+  }
+}
+
+.yoyo-subpage-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .yoyo-subpage-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 56px;
+    align-items: stretch;
+  }
+}
+
+.yoyo-subpage-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.yoyo-subpage-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 38px;
+  line-height: 1.08;
+  color: var(--color-soft-black);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .yoyo-subpage-title {
+    font-size: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-subpage-title {
+    font-size: 56px;
+  }
+}
+
+.yoyo-subpage-lead {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+@media (min-width: 1024px) {
+  .yoyo-subpage-lead {
+    font-size: 20px;
+  }
+}
+
+.yoyo-subpage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.yoyo-subpage-actions-center {
+  justify-content: center;
+}
+
+.yoyo-subpage-media {
+  position: relative;
+  border-radius: var(--radius-panel-phone);
+  overflow: hidden;
+  background-color: var(--color-sand);
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 1024px) {
+  .yoyo-subpage-media {
+    border-radius: var(--radius-panel-desktop);
+    aspect-ratio: auto;
+    min-height: 420px;
+    height: 100%;
+  }
+}
+
+.yoyo-subpage-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.yoyo-subpage-img-team {
+  object-position: center 22%;
+}
+
+.yoyo-subpage-bottom-wrap {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+@media (min-width: 1024px) {
+  .yoyo-subpage-bottom-wrap {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+}
+
+/* Shared closing CTA panel (warm sand) */
+.yoyo-subpage-cta-panel {
+  background-color: var(--color-sand);
+  padding: 56px 24px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-subpage-cta-panel {
+    padding: 72px 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-subpage-cta-panel {
+    padding: 88px 64px;
+  }
+}
+
+.yoyo-subpage-cta-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.yoyo-subpage-cta-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--color-soft-black);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .yoyo-subpage-cta-title {
+    font-size: 40px;
+  }
+}
+
+.yoyo-subpage-cta-text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+/* For Businesses: deep green benefits panel */
+.yoyo-biz-benefits {
+  background-color: var(--color-deep-green);
+  color: var(--color-off-white);
+  padding: 56px 24px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-biz-benefits {
+    padding: 72px 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-biz-benefits {
+    padding: 88px 64px;
+  }
+}
+
+.yoyo-biz-benefits-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.yoyo-biz-benefits-head {
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yoyo-biz-benefits-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--color-off-white);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .yoyo-biz-benefits-title {
+    font-size: 40px;
+  }
+}
+
+.yoyo-biz-benefits-subtitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #e6ebdc;
+}
+
+.yoyo-biz-benefits-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-biz-benefits-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.yoyo-biz-benefit-card {
+  background-color: var(--color-deep-green-tint);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.yoyo-biz-benefit-num {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--color-lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.yoyo-biz-benefit-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--color-off-white);
+}
+
+.yoyo-biz-benefit-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #e6ebdc;
+}
+
+.yoyo-biz-who {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #e6ebdc;
+  max-width: none;
+}
+
+.yoyo-biz-who-label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-lime);
+}
+
+/* Contact: hero subtle location note */
+.yoyo-contact-note {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* Contact: warm sand channels panel */
+.yoyo-contact-channels {
+  background-color: var(--color-sand);
+  padding: 56px 24px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-contact-channels {
+    padding: 72px 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-contact-channels {
+    padding: 88px 64px;
+  }
+}
+
+.yoyo-contact-channels-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.yoyo-contact-channels-head {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.yoyo-contact-channels-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--color-soft-black);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .yoyo-contact-channels-title {
+    font-size: 40px;
+  }
+}
+
+.yoyo-contact-channels-subtitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.yoyo-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-contact-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.yoyo-contact-card {
+  background-color: var(--color-off-white);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.yoyo-contact-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.yoyo-contact-card-icon-green {
+  background-color: var(--color-deep-green);
+  color: var(--color-off-white);
+}
+
+.yoyo-contact-card-icon-orange {
+  background-color: var(--color-orange);
+  color: var(--color-soft-black);
+}
+
+.yoyo-contact-card-icon-lime {
+  background-color: var(--color-lime);
+  color: var(--color-soft-black);
+}
+
+.yoyo-contact-card-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--color-soft-black);
+}
+
+.yoyo-contact-card-desc {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--color-muted);
+  flex: 1;
+}
+
+.yoyo-contact-card-link {
+  margin-top: 4px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-deep-green);
+  text-decoration: none;
+  padding: 4px 0;
+  word-break: break-word;
+  transition: color var(--transition-ui);
+}
+
+.yoyo-contact-card-link:hover {
+  color: var(--color-soft-black);
+}
+
+/* Contact: closing deep green business CTA panel */
+.yoyo-contact-biz-cta {
+  background-color: var(--color-deep-green);
+  padding: 56px 24px;
+}
+
+@media (min-width: 768px) {
+  .yoyo-contact-biz-cta {
+    padding: 72px 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yoyo-contact-biz-cta {
+    padding: 88px 64px;
+  }
+}
+
+.yoyo-contact-biz-cta-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--color-off-white);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .yoyo-contact-biz-cta-title {
+    font-size: 40px;
+  }
+}
+
+.yoyo-contact-biz-cta-text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #e6ebdc;
+}

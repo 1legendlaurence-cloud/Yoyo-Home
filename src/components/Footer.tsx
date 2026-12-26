@@ -18,7 +18,8 @@ interface FooterProps {
 const NAV_ITEMS: ReadonlyArray<{ key: CopyKey; href: string; route: string; hash?: string }> = [
   { key: 'header_nav_services', href: '/services', route: '/services' },
   { key: 'header_nav_how', href: '/#how-it-works', route: '/', hash: 'how-it-works' },
-  { key: 'header_nav_business', href: '/#business', route: '/', hash: 'business' },
+  { key: 'header_nav_business', href: '/businesses', route: '/businesses' },
+  { key: 'header_nav_contact', href: '/contact', route: '/contact' },
 ];
 
 function WhatsAppIcon() {
@@ -98,8 +99,8 @@ export function Footer({ lang, currentPath }: FooterProps) {
     item: (typeof NAV_ITEMS)[number]
   ) => {
     event.preventDefault();
-    if (item.route === '/services') {
-      navigateTo('/services');
+    if (item.route !== '/') {
+      navigateTo(item.route);
     } else if (currentPath === '/') {
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const target = item.hash ? document.getElementById(item.hash) : null;

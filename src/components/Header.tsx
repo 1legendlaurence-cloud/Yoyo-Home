@@ -9,11 +9,11 @@ interface HeaderProps {
   onLanguageChange: (nextLang: Lang) => void;
 }
 
-const NAV_ITEMS: ReadonlyArray<{ key: CopyKey; href: string; route?: string; hash?: string }> = [
+const NAV_ITEMS: ReadonlyArray<{ key: CopyKey; href: string; route: string; hash?: string }> = [
   { key: 'header_nav_services', href: '/services', route: '/services' },
   { key: 'header_nav_how', href: '/#how-it-works', route: '/', hash: 'how-it-works' },
-  { key: 'header_nav_business', href: '/#business', route: '/', hash: 'business' },
-  { key: 'header_nav_contact', href: '#contact', hash: 'contact' },
+  { key: 'header_nav_business', href: '/businesses', route: '/businesses' },
+  { key: 'header_nav_contact', href: '/contact', route: '/contact' },
 ];
 
 export function Header({ lang, currentPath, onLanguageChange }: HeaderProps) {
@@ -67,12 +67,9 @@ export function Header({ lang, currentPath, onLanguageChange }: HeaderProps) {
     item: (typeof NAV_ITEMS)[number]
   ) => {
     setMenuOpen(false);
-    if (!item.route) {
-      return;
-    }
     event.preventDefault();
-    if (item.route === '/services') {
-      navigateTo('/services');
+    if (item.route !== '/') {
+      navigateTo(item.route);
     } else if (currentPath === '/') {
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const target = item.hash ? document.getElementById(item.hash) : null;
@@ -116,7 +113,7 @@ export function Header({ lang, currentPath, onLanguageChange }: HeaderProps) {
 
         <nav className="yoyo-desktop-nav" aria-label={dict.header_nav_services}>
           {NAV_ITEMS.map((item) => {
-            const isActive = item.route === '/services' && currentPath === '/services';
+            const isActive = item.route !== '/' && currentPath === item.route;
             return (
               <a
                 key={item.key}
@@ -197,7 +194,7 @@ export function Header({ lang, currentPath, onLanguageChange }: HeaderProps) {
         >
           <nav className="yoyo-mobile-nav">
             {NAV_ITEMS.map((item) => {
-              const isActive = item.route === '/services' && currentPath === '/services';
+              const isActive = item.route !== '/' && currentPath === item.route;
               return (
                 <a
                   key={item.key}

@@ -197,6 +197,44 @@ export const COPY = {
     services_page_contact_title: 'Get in touch',
     services_page_contact_text: 'Questions or partnerships? Reach our team anytime.',
     services_page_contact_btn: 'Chat on WhatsApp',
+
+    // Individual For Businesses page
+    biz_page_hero_title: 'Grow your business with YoYo.',
+    biz_page_hero_text:
+      'Reach more customers in Douala, receive orders and bookings on your phone, and get paid with Mobile Money.',
+    biz_page_hero_cta: 'Register your business',
+    biz_page_hero_secondary: 'Talk to our team',
+    biz_page_hero_img_alt: 'Business partners shaking hands in a bright office',
+    biz_page_benefits_title: 'Built for local businesses',
+    biz_page_benefits_subtitle:
+      'Everything you need to sell, take bookings, and stay organized from your phone.',
+    biz_page_who_label: 'Who can join',
+    biz_page_who_list: 'Restaurants · Drivers · Car rentals · Event hosts · Birthday partners',
+    biz_page_cta_title: 'Ready to join YoYo?',
+    biz_page_cta_text:
+      'Send your business details and documents in a few simple steps. Our team reviews every application and replies personally.',
+    biz_page_cta_secondary: 'Ask a question',
+
+    // Individual Contact page
+    contact_page_hero_title: "We're here to help.",
+    contact_page_hero_text:
+      'Questions about an order, a booking, or joining YoYo as a business? Our team in Douala is ready to reply.',
+    contact_page_hero_cta: 'Chat on WhatsApp',
+    contact_page_hero_img_alt: 'YoYo customer support team helping customers at their desks',
+    contact_page_channels_title: 'Reach us directly',
+    contact_page_channels_subtitle: 'Pick the way that works best for you.',
+    contact_page_wa_title: 'WhatsApp',
+    contact_page_wa_desc: 'The fastest way to get help with orders, bookings, or quick questions.',
+    contact_page_wa_action: 'Open WhatsApp',
+    contact_page_phone_title: 'Phone',
+    contact_page_phone_desc: 'Prefer to talk? Call our team during business hours.',
+    contact_page_email_title: 'Email',
+    contact_page_email_desc: 'Best for partnerships, press, or longer business messages.',
+    contact_page_cta_title: 'Want to list your business on YoYo?',
+    contact_page_cta_text:
+      'Fill in our short step-by-step registration form and our team will reach out to get you started.',
+    contact_page_cta_btn: 'Register your business',
+    contact_page_location_note: 'Douala, Cameroon · Everyday support',
   },
   fr: {
     // Page details
@@ -368,6 +406,44 @@ export const COPY = {
     services_page_contact_title: 'Contactez-nous',
     services_page_contact_text: 'Une question ou un partenariat ? Écrivez à notre équipe.',
     services_page_contact_btn: 'Écrire sur WhatsApp',
+
+    // Individual For Businesses page
+    biz_page_hero_title: 'Développez votre entreprise avec YoYo.',
+    biz_page_hero_text:
+      'Touchez plus de clients à Douala, recevez vos commandes et réservations sur votre téléphone, et soyez payé avec Mobile Money.',
+    biz_page_hero_cta: 'Inscrire votre entreprise',
+    biz_page_hero_secondary: 'Parler à notre équipe',
+    biz_page_hero_img_alt: 'Partenaires commerciaux se serrant la main dans un bureau lumineux',
+    biz_page_benefits_title: 'Pensé pour les entreprises locales',
+    biz_page_benefits_subtitle:
+      'Tout ce qu’il faut pour vendre, gérer vos réservations et rester organisé depuis votre téléphone.',
+    biz_page_who_label: 'Qui peut rejoindre',
+    biz_page_who_list: 'Restaurants · Chauffeurs · Location de voitures · Organisateurs · Cadeaux d’anniversaire',
+    biz_page_cta_title: 'Prêt à rejoindre YoYo ?',
+    biz_page_cta_text:
+      'Envoyez vos informations et documents en quelques étapes simples. Notre équipe examine chaque demande et vous répond personnellement.',
+    biz_page_cta_secondary: 'Poser une question',
+
+    // Individual Contact page
+    contact_page_hero_title: 'Nous sommes là pour vous aider.',
+    contact_page_hero_text:
+      'Une question sur une commande, une réservation ou l’inscription de votre entreprise ? Notre équipe à Douala vous répond.',
+    contact_page_hero_cta: 'Écrire sur WhatsApp',
+    contact_page_hero_img_alt: 'Équipe support YoYo répondant aux clients à leur bureau',
+    contact_page_channels_title: 'Contactez-nous directement',
+    contact_page_channels_subtitle: 'Choisissez le moyen le plus simple pour vous.',
+    contact_page_wa_title: 'WhatsApp',
+    contact_page_wa_desc: 'Le moyen le plus rapide pour vos commandes, réservations ou questions.',
+    contact_page_wa_action: 'Ouvrir WhatsApp',
+    contact_page_phone_title: 'Téléphone',
+    contact_page_phone_desc: 'Vous préférez appeler ? Joignez notre équipe aux heures d’ouverture.',
+    contact_page_email_title: 'Email',
+    contact_page_email_desc: 'Idéal pour les partenariats ou les messages professionnels détaillés.',
+    contact_page_cta_title: 'Vous souhaitez inscrire votre entreprise sur YoYo ?',
+    contact_page_cta_text:
+      'Remplissez notre formulaire étape par étape et notre équipe vous contactera pour démarrer.',
+    contact_page_cta_btn: 'Inscrire votre entreprise',
+    contact_page_location_note: 'Douala, Cameroun · Assistance au quotidien',
   },
 } as const;
 
