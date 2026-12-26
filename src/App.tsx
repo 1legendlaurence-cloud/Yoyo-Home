@@ -14,6 +14,7 @@ import { Trust } from './components/Trust';
 import { BookingApp } from './booking/BookingApp';
 import { EatsApp } from './eats/EatsApp';
 import { EventsApp } from './events/EventsApp';
+import { HomeInstallPopup } from './pwa/HomeInstallPopup';
 import { OfflineBanner } from './pwa/OfflineBanner';
 import { PwaUpdateBanner } from './pwa/PwaUpdateBanner';
 import {
@@ -156,6 +157,7 @@ export default function App() {
       </main>
 
       <Footer lang={lang} currentPath={currentPath} />
+      {currentPath === '/' && <HomeInstallPopup lang={lang} />}
       <PwaUpdateBanner lang={lang} />
       <OfflineBanner lang={lang} />
     </div>
